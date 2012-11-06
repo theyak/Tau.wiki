@@ -44,13 +44,647 @@ Parameters:
     </tr>
 </table>
 
+Return:
+TauDb Object, or more accurately, an object that inherits TauDb.
+
 
 # Methods
 
 **setCache(TauCache $cache)**
 
 Set the cache to use for SELECT queries.
+<br>
+<br>
+<br>
+**nullValue()**
+
+Return:<br>
+SQL Null value
+<br>
+<br>
+<br>
+**now()**
+
+Return:<br>
+SQL function to get current time.
+
+Example:
+```php
+$db = TauDb::init('mysql', new TauDbServer);
+echo $db->now();
+```
+
+`NOW()`
+<br>
+<br>
+<br>
+**emptyValue()**
+
+Return:<br>
+SQL empty value
+
+
+Example:
+```
+$db = TauDb::init('mysql', new TauDbServer);
+echo "The empty value in MySQL is: " . $db->emptyValue();
+```
+
+`The empty value in MySql is: ''`
+<br>
+<br>
+<br>
+**fieldName($fieldName)**
+
+Retrieve a field name in SQL format
+
+Example:
+```
+$db = TauDb::init('mysql', new TauDbServer);
+echo $db->fieldName('u.name');
+```
+
+`` `u`.`name` ``
+
+<br>
+<br>
+<br>
+**escape($value)**
+
+An extremely magical function that escapes PHP types to SQL types.
+You can pass all sorts of crazy things in to this, null, the
+string "NOW()", a [[TauSqlExpression]], a string, a float, an
+integer, or a boolean. If none of the above are passed in, then it will
+just return the database's empty value.
+<br>
+<br>
+<br>
+**stringify($string)**
+
+Encode a string into a string suitable for use in a SQL statement,
+including proper escaping and quotations around value.
+
+Parameter:
+<table>
+    <tr>
+        <td>$string</td>
+        <td>String to prepare for use in SQL statement.</td>
+    </tr>
+</table>
+
+Example:
+```
+$db = TauDb::init('mysql', new TauDbServer);
+echo "SELECT * FROM sometable WHERE name = " . $db->stringify('quotes"in\\'this;string');
+```
+
+`SELECT * FROM sometable WHERE name = 'quotes\"in\'this;string'`
+<br>
+<br>
+<br>
+**insertSql($table, $data)**
+
+Primarily a helper function for ***insert()***, create an INSERT SQL statement.
+
+Parameters:
+<table>
+    <tr>
+        <td>$table</td>
+        <td>Name of table to insert data</td>
+    </tr>
+    <tr>
+        <td>$data</td>
+        <td>
+            Associative array of field names and data values to insert
+            in to the database table
+        </td>
+    </tr>
+</table>
+
+Return:
+The SQL INSERT statement
+
+Example:
+```
+$db = TauDb::init('mysql', new TauDbServer);
+echo $db->insertSql('users', array(
+	'name' => 'Fred Flinstone',
+	'email' => 'fred@bedrock.com',
+));
+```
+
+`` INSERT INTO `users` (`name`, `email`) VALUES ('Fred Flinstone', 'fred@bedrock.com') ``
+<br>
+<br>
+<br>
+**updateSql($table, $data, $where)**
+
+Primarily a helper function for **update()**, create an UPDATE SQL statement.
+
+Parameters:
+<table>
+    <tr>
+        <td>$table</td>
+        <td>Name of table to update data</td>
+    </tr>
+    <tr>
+        <td>$data</td>
+        <td>
+            Associative array of field names and data values to update
+            in to the database table
+        </td>
+    </tr>
+    <tr>
+        <td>$where</td>
+        <td>
+		    The "WHERE" clause to filter what rows are updated. May be a string
+		    or associative array of field name/value pairs. If an array, they
+		    are ANDed together.
+		</td>
+    </tr>
+</table>
+
+Example:
+```
+$db = TauDb::init('mysql', new TauDbServer);
+echo $db->updateSql('users', array(
+	'name' => 'Fred Flinstone',
+	'email' => 'fred@bedrock.com',
+), array('id' => 123));
+```
+
+`` UPDATE `users` SET `name` = 'Fred Flinstone', `email` = 'fred@bedrock.com' WHERE `id` = 123 ``
+<br>
+<br>
+<br>
+**inSetSql($field, $set, $negate)**
+
+Create an IN SET SQL expression, generally for use within in the WHERE clause.
+
+Parameters:
+<table>
+    <tr>
+        <td>$field</td>
+        <td>Name of field in which to search data</td>
+    </tr>
+    <tr>
+        <td>$data</td>
+        <td>
+            Array of values to be allowed
+        </td>
+    </tr>
+    <tr>
+        <td>$negate</td>
+        <td>
+		    Boolean flag indicating if the result should be negated,
+		    i.e., NOT IN set. Defaults to false
+		</td>
+    </tr>
+</table>
+
+Example:
+```
+$db = TauDb::init('mysql', new TauDbServer);
+echo "SELECT * FROM users WHERE " . $db->inSetSql('id', array(1, 2, 3)) . '<br>';
+echo "SELECT * FROM users WHERE " . $db->inSetSql('id', array(1, 2, 3), true);
+```
+
+``SELECT * FROM users WHERE `id` IN (1, 2, 3)``<br>
+``SELECT * FROM users WHERE `id` NOT IN (1, 2, 3)``
+<br>
+<br>
+<br>
+**select($sql, $ttl = 0)**
+
+Perform a SELECT, or read, query to the database. This method should always
+be used for read queries, espeically in master/slave setups.
+
+You probably won't use this much, instead using one of the
+**fetchX()** methods as document below.
+
+Parameters:
+<table>
+    <tr>
+        <td>$sql</td>
+        <td>string</td>
+        <td>SQL query. Should only be a read query such as SELECT</td>
+    </tr>
+    <tr>
+        <td>$ttl</td>
+        <td>int</td>
+        <td>
+            Time, in seconds, to cache result, if a cache has been set
+        </td>
+    </tr>
+</table>
+
+Returns:<br>
+A result set handle to be used with **fetch()**.
+<br>
+<br>
+<br>
+**query($sql, $ttl = 0)**
+
+Perform a write query, such as INSERT or UPDATE to the database. You
+can pass a SELECT statement in, but it will simply call the **select** method.
+
+You problably won't use this a whole lot, and instead use **update()** and
+**insert()**.
+
+Parameters:
+<table>
+    <tr>
+        <td>$sql</td>
+        <td>string</td>
+        <td>SQL query. Should only be a read query such as SELECT</td>
+    </tr>
+    <tr>
+        <td>$ttl</td>
+        <td>int</td>
+        <td>
+            Time, in seconds, to cache result, if a cache has been set
+            and the SQL query is actually a SELECT query.
+        </td>
+    </tr>
+</table>
+<br>
+<br>
+**fetch($resultSet = null)**
+
+Fetch a row from the datbase based on a result set obtained from **select()**.
+
+Parameter:
+<table>
+    <tr>
+        <td>$resultSet</td>
+        <td>Result Set</td>
+        <td>
+			Result set obtained from a **select
+			()** call. If empty,
+			the last result set is used.
+		</td>
+    </tr>
+</table>
+<br>
+<br>
+**freeResult($resultSet)**
+
+Release result set, obtained from **select()** from memory.
+Parameter:
+<table>
+    <tr>
+        <td>$resultSet</td>
+        <td>Result Set</td>
+        <td>
+			Result set obtained from a **select
+			()** call. If empty,
+			the last result set is used.
+		</td>
+    </tr>
+</table>
+<br>
+<br>
+**fetchOne($sql, $ttl = 0)**
+
+Retrieve exactly one record from a SQL SELECT statement.
+
+Parameters:
+<table>
+    <tr>
+        <td>$sql</td>
+        <td>string</td>
+        <td>SQL query. Should only be a read query such as SELECT</td>
+    </tr>
+    <tr>
+        <td>$ttl</td>
+        <td>int</td>
+        <td>
+            Time, in seconds, to cache result, if a cache has been set
+        </td>
+    </tr>
+</table>
+
+Returns:<br>
+An assocaitive array of the record retrieved.
+<br>
+<br>
+<br>
+**fetchAll($sql, $ttl = 0)**
+
+Retrieve all records from a SQL SELECT statement.
+
+Parameters:
+<table>
+    <tr>
+        <td>$sql</td>
+        <td>string</td>
+        <td>SQL query. Should only be a read query such as SELECT</td>
+    </tr>
+    <tr>
+        <td>$ttl</td>
+        <td>int</td>
+        <td>
+            Time, in seconds, to cache result, if a cache has been set
+        </td>
+    </tr>
+</table>
+
+Returns:<br>
+An array of assocaitive array of the records retrieved.
+<br>
+<br>
+<br>
+**fetchAllWithId($sql, $id = '', $ttl = 0)**
+
+Retrieve all rows from an SQL query indexed by ID.
+
+Parameters:
+<table>
+    <tr>
+        <td>$sql</td>
+        <td>string</td>
+        <td>SQL query. Should only be a read query such as SELECT</td>
+    </tr>
+    <tr>
+        <td>$id</td>
+        <td>string</td>
+        <td>
+		    Name of field to use as an ID and subsquently the key of
+		    the returned associativate array. If left blank,
+		    the first field is used.
+		</td>
+	</tr>
+    <tr>
+        <td>$ttl</td>
+        <td>int</td>
+        <td>
+            Time, in seconds, to cache result, if a cache has been set
+        </td>
+    </tr>
+</table>
+
+Returns:<br>
+An associative array of assocaitive array of the records retrieved.
+<br>
+<br>
+<br>
+**fetchPairs($sql, $ttl = 0)**
+
+Fetch pairs from the database. First value in result set is used as
+array key and second value in result set is set as value.
+
+Parameters:
+<table>
+    <tr>
+        <td>$sql</td>
+        <td>string</td>
+        <td>SQL query. Should only be a read query such as SELECT</td>
+    </tr>
+    <tr>
+        <td>$ttl</td>
+        <td>int</td>
+        <td>
+            Time, in seconds, to cache result, if a cache has been set
+        </td>
+    </tr>
+</table>
+
+Returns:<br>
+An associative array of data.
+<br>
+<br>
+<br>
+**fetchColumn($sql, $ttl = 0)**
+
+Fetch a column of values from the database.
+
+Parameters:
+<table>
+    <tr>
+        <td>$sql</td>
+        <td>string</td>
+        <td>SQL query. Should only be a read query such as SELECT</td>
+    </tr>
+    <tr>
+        <td>$ttl</td>
+        <td>int</td>
+        <td>
+            Time, in seconds, to cache result, if a cache has been set
+        </td>
+    </tr>
+</table>
+
+Returns:<br>
+An numerically indexed array of data.
+<br>
+<br>
+<br>
+**fetchValue($sql, $ttl = 0)**
+
+Fetch a single value from the database. Very useful for thinks like
+SELECT COUNT(*) FROM ... WHERE ...
+
+Parameters:
+<table>
+    <tr>
+        <td>$sql</td>
+        <td>string</td>
+        <td>SQL query. Should only be a read query such as SELECT</td>
+    </tr>
+    <tr>
+        <td>$ttl</td>
+        <td>int</td>
+        <td>
+            Time, in seconds, to cache result, if a cache has been set
+        </td>
+    </tr>
+</table>
+
+Returns:<br>
+A value from the database
+<br>
+<br>
+<br>
+**insert($table, $data)**
+
+Inserts data in to a table
+
+Parameters:
+<table>
+    <tr>
+        <td>$table</td>
+        <td>string</td>
+        <td>Name of table to insert data</td>
+    </tr>
+    <tr>
+        <td>$data</td>
+        <td>
+            Associative Array
+        </td>
+        <td>
+            Field names and data values to insert
+            in to the database table
+        </td>
+    </tr>
+</table>
+Example:
+```
+$db = TauDb::init('mysql', new TauDbServer);
+$db->insert('users', array(
+    'name' => 'Fred Flinstone',
+    'email' => 'fred@bedrock.com',
+));
+```
+<br>
+<br>
+<br>
+**update($table, $data)**
+
+Parameters:
+<table>
+    <tr>
+        <td>$table</td>
+        <td>string</td>
+        <td>Name of table to update data</td>
+    </tr>
+    <tr>
+        <td>$data</td>
+        <td>
+            Associative Array
+        </td>
+        <td>
+            Field names and data values to update
+            in to the database table
+        </td>
+    </tr>
+    <tr>
+        <td>$where</td>
+        <td>string|array</td>
+        <td>
+		    The "WHERE" clause to filter what rows are updated. May be a string
+		    or associative array of field name/value pairs. If an array, they
+		    are ANDed together.
+		</td>
+    </tr>
+</table>
+Example:
+```
+$db = TauDb::init('mysql', new TauDbServer);
+$db->update('users', array(
+    'name' => 'Fred Flinstone',
+    'email' => 'fred@bedrock.com',
+), array('id' => 123));
+```
+<br>
+<br>
+<br>
+***whereSql($where, $includeKeyword = true)***
+
+Create a WHERE string for SQL statement. If an array is passed in, the WHERE
+is constructed based on the key and value pairs of the array and ANDed together.
+If a string is passed in, it is just returned, possibly with WHERE prepended
+if needed.
+
+Parameters:
+<table>
+    <tr>
+        <td>$where</td>
+        <td>string|array</td>
+        <td>
+		    The "WHERE" clause to filter what rows are updated. May be a string
+		    or associative array of field name/value pairs. If an array, they
+		    are ANDed together.
+		</td>
+	</tr>
+	<tr>
+		<td>$includeKeyword</td>
+		<td>boolean</td>
+		<td>
+		    Flag indicating if the keyword "WHERE" should be included in result.
+		    Defaults to true
+		</td>
+    </tr>
+</table>
+
+Examples:
+```
+$db->whereSql('where id = 1 AND class = 4);
+$db->whereSql('id = 1 AND class = 4');
+$db->whereSql(array('id' => 1, 'class' => 4));
+```
+<br>
+<br>
+<br>
+**isTable($table, $dbName = null)**
+
+Check if table exists in database.
+
+Parameters:
+<table>
+    <tr>
+        <td>$table</td>
+        <td>string</td>
+        <td>
+        	Name of table
+		</td>
+	</tr>
+	<tr>
+        <td>$dbName</td>
+		<td>string</td>
+		<td>
+		    Name of database from which to check if table exists. If
+		    empty, the currently active database is used.
+		</td>
+    </tr>
+</table>
+
+Example:
+```
+var_dump($db->isTable('tablename'));
+```
+<br>
+<br>
+<br>
+**isField($field, $table, $dbName = null)**
+
+Check if field exists in a table.
+
+Parameters:
+<table>
+    <tr>
+        <td>$field</td>
+        <td>string</td>
+        <td>
+            Name of field
+        </td>
+    </tr>
+    <tr>
+        <td>$table</td>
+        <td>string</td>
+        <td>
+        	Name of table
+		</td>
+	</tr>
+	<tr>
+        <td>$dbName</td>
+		<td>string</td>
+		<td>
+		    Name of database from which to check if table exists. If
+		    empty, the currently active database is used.
+		</td>
+    </tr>
+</table>
+
+Example:
+```
+var_dump($db->isField('fieldname', 'tablename'));
+```
+<br>
+<br>
+<br>
+
+
 
 # TODOs
 
-Finish these docs!
+Add multi-insert capability.
