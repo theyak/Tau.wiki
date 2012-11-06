@@ -66,3 +66,5 @@ $db = TauDB::init('mysql', $server);
 **__construct($engine, $username, $password, $host, $post)**
 
 All parameters correspond the properties listed above. All are optional and will use the defaults as indicated above if not supplied.
+
+<script>alert('hi');</script>
