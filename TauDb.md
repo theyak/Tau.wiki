@@ -56,9 +56,6 @@ Set the cache to use for SELECT queries.
 <br>
 <br>
 <br>
-<br>
-<br>
-<br>
 **escape($value)**
 
 An extremely magical function that escapes PHP types to SQL types.
@@ -127,96 +124,6 @@ echo "SELECT * FROM users WHERE " . $db->inSetSql('id', array(1, 2, 3), true);
 ``SELECT * FROM users WHERE `id` IN (1, 2, 3)``<br>
 ``SELECT * FROM users WHERE `id` NOT IN (1, 2, 3)``
 <br>
-<br>
-<br>
-**select($sql, $ttl = 0)**
-
-Perform a SELECT, or read, query to the database. This method should always
-be used for read queries, espeically in master/slave setups.
-
-You probably won't use this much, instead using one of the
-**fetchX()** methods as document below.
-
-Parameters:
-<table>
-    <tr>
-        <td>$sql</td>
-        <td>string</td>
-        <td>SQL query. Should only be a read query such as SELECT</td>
-    </tr>
-    <tr>
-        <td>$ttl</td>
-        <td>int</td>
-        <td>
-            Time, in seconds, to cache result, if a cache has been set
-        </td>
-    </tr>
-</table>
-
-Returns:<br>
-A result set handle to be used with **fetch()**.
-<br>
-<br>
-<br>
-**query($sql, $ttl = 0)**
-
-Perform a write query, such as INSERT or UPDATE to the database. You
-can pass a SELECT statement in, but it will simply call the **select** method.
-
-You problably won't use this a whole lot, and instead use **update()** and
-**insert()**.
-
-Parameters:
-<table>
-    <tr>
-        <td>$sql</td>
-        <td>string</td>
-        <td>SQL query. Should only be a read query such as SELECT</td>
-    </tr>
-    <tr>
-        <td>$ttl</td>
-        <td>int</td>
-        <td>
-            Time, in seconds, to cache result, if a cache has been set
-            and the SQL query is actually a SELECT query.
-        </td>
-    </tr>
-</table>
-<br>
-<br>
-**fetch($resultSet = null)**
-
-Fetch a row from the datbase based on a result set obtained from **select()**.
-
-Parameter:
-<table>
-    <tr>
-        <td>$resultSet</td>
-        <td>Result Set</td>
-        <td>
-			Result set obtained from a **select
-			()** call. If empty,
-			the last result set is used.
-		</td>
-    </tr>
-</table>
-<br>
-<br>
-**freeResult($resultSet)**
-
-Release result set, obtained from **select()** from memory.
-Parameter:
-<table>
-    <tr>
-        <td>$resultSet</td>
-        <td>Result Set</td>
-        <td>
-			Result set obtained from a **select
-			()** call. If empty,
-			the last result set is used.
-		</td>
-    </tr>
-</table>
 <br>
 <br>
 **fetchOne($sql, $ttl = 0)**
@@ -488,6 +395,96 @@ $db->whereSql('id = 1 AND class = 4');
 $db->whereSql(array('id' => 1, 'class' => 4));
 ```
 <br>
+<br>
+<br>
+**select($sql, $ttl = 0)**
+
+Perform a SELECT, or read, query to the database. This method should always
+be used for read queries, espeically in master/slave setups.
+
+You probably won't use this much, instead using one of the
+**fetchX()** methods as document below.
+
+Parameters:
+<table>
+    <tr>
+        <td>$sql</td>
+        <td>string</td>
+        <td>SQL query. Should only be a read query such as SELECT</td>
+    </tr>
+    <tr>
+        <td>$ttl</td>
+        <td>int</td>
+        <td>
+            Time, in seconds, to cache result, if a cache has been set
+        </td>
+    </tr>
+</table>
+
+Returns:<br>
+A result set handle to be used with **fetch()**.
+<br>
+<br>
+<br>
+**query($sql, $ttl = 0)**
+
+Perform a write query, such as INSERT or UPDATE to the database. You
+can pass a SELECT statement in, but it will simply call the **select** method.
+
+You problably won't use this a whole lot, and instead use **update()** and
+**insert()**.
+
+Parameters:
+<table>
+    <tr>
+        <td>$sql</td>
+        <td>string</td>
+        <td>SQL query. Should only be a read query such as SELECT</td>
+    </tr>
+    <tr>
+        <td>$ttl</td>
+        <td>int</td>
+        <td>
+            Time, in seconds, to cache result, if a cache has been set
+            and the SQL query is actually a SELECT query.
+        </td>
+    </tr>
+</table>
+<br>
+<br>
+**fetch($resultSet = null)**
+
+Fetch a row from the datbase based on a result set obtained from **select()**.
+
+Parameter:
+<table>
+    <tr>
+        <td>$resultSet</td>
+        <td>Result Set</td>
+        <td>
+			Result set obtained from a **select
+			()** call. If empty,
+			the last result set is used.
+		</td>
+    </tr>
+</table>
+<br>
+<br>
+**freeResult($resultSet)**
+
+Release result set, obtained from **select()** from memory.
+Parameter:
+<table>
+    <tr>
+        <td>$resultSet</td>
+        <td>Result Set</td>
+        <td>
+			Result set obtained from a **select
+			()** call. If empty,
+			the last result set is used.
+		</td>
+    </tr>
+</table>
 <br>
 <br>
 **isTable($table, $dbName = null)**
