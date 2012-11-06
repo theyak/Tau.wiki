@@ -1,6 +1,6 @@
 The TauDbServer class is used in conjunction with the TauDb class to specify connection parameters to a database instance.
 
-# Example
+# Examples
 
 ```php5
 $server = new TauDbServer('database-name', 'username', 'password');
