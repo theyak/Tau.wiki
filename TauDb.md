@@ -56,56 +56,6 @@ Set the cache to use for SELECT queries.
 <br>
 <br>
 <br>
-**nullValue()**
-
-Return:<br>
-SQL Null value
-<br>
-<br>
-<br>
-**now()**
-
-Return:<br>
-SQL function to get current time.
-
-Example:
-```php
-$db = TauDb::init('mysql', new TauDbServer);
-echo $db->now();
-```
-
-`NOW()`
-<br>
-<br>
-<br>
-**emptyValue()**
-
-Return:<br>
-SQL empty value
-
-
-Example:
-```
-$db = TauDb::init('mysql', new TauDbServer);
-echo "The empty value in MySQL is: " . $db->emptyValue();
-```
-
-`The empty value in MySql is: ''`
-<br>
-<br>
-<br>
-**fieldName($fieldName)**
-
-Retrieve a field name in SQL format
-
-Example:
-```
-$db = TauDb::init('mysql', new TauDbServer);
-echo $db->fieldName('u.name');
-```
-
-`` `u`.`name` ``
-
 <br>
 <br>
 <br>
@@ -139,81 +89,6 @@ echo "SELECT * FROM sometable WHERE name = " . $db->stringify('quotes"in\\'this;
 ```
 
 `SELECT * FROM sometable WHERE name = 'quotes\"in\'this;string'`
-<br>
-<br>
-<br>
-**insertSql($table, $data)**
-
-Primarily a helper function for ***insert()***, create an INSERT SQL statement.
-
-Parameters:
-<table>
-    <tr>
-        <td>$table</td>
-        <td>Name of table to insert data</td>
-    </tr>
-    <tr>
-        <td>$data</td>
-        <td>
-            Associative array of field names and data values to insert
-            in to the database table
-        </td>
-    </tr>
-</table>
-
-Return:
-The SQL INSERT statement
-
-Example:
-```
-$db = TauDb::init('mysql', new TauDbServer);
-echo $db->insertSql('users', array(
-	'name' => 'Fred Flinstone',
-	'email' => 'fred@bedrock.com',
-));
-```
-
-`` INSERT INTO `users` (`name`, `email`) VALUES ('Fred Flinstone', 'fred@bedrock.com') ``
-<br>
-<br>
-<br>
-**updateSql($table, $data, $where)**
-
-Primarily a helper function for **update()**, create an UPDATE SQL statement.
-
-Parameters:
-<table>
-    <tr>
-        <td>$table</td>
-        <td>Name of table to update data</td>
-    </tr>
-    <tr>
-        <td>$data</td>
-        <td>
-            Associative array of field names and data values to update
-            in to the database table
-        </td>
-    </tr>
-    <tr>
-        <td>$where</td>
-        <td>
-		    The "WHERE" clause to filter what rows are updated. May be a string
-		    or associative array of field name/value pairs. If an array, they
-		    are ANDed together.
-		</td>
-    </tr>
-</table>
-
-Example:
-```
-$db = TauDb::init('mysql', new TauDbServer);
-echo $db->updateSql('users', array(
-	'name' => 'Fred Flinstone',
-	'email' => 'fred@bedrock.com',
-), array('id' => 123));
-```
-
-`` UPDATE `users` SET `name` = 'Fred Flinstone', `email` = 'fred@bedrock.com' WHERE `id` = 123 ``
 <br>
 <br>
 <br>
@@ -701,8 +576,148 @@ $writeServer = new TauDbServer($dbName, $dbUser, $dbPass, $writeHost, $writePort
 $writeDb = TauDb::init('mysql', $writeServer);
 $db->setWriteDatabase($writeDb);
 ```
+<br>
+<br>
+<br>
+**insertId()**
+
+Retrieve ID from last database INSERT operation
+<br>
+<br>
+<br>
+**affectedRows()**
+
+Retrieve number of rows affected from last database INSERT or UPDATE operation.
+<br>
+<br>
+<br>
+**nullValue()**
+
+Return:<br>
+SQL Null value
+<br>
+<br>
+<br>
+**now()**
+
+Return:<br>
+SQL function to get current time.
+
+Example:
+```php
+$db = TauDb::init('mysql', new TauDbServer);
+echo $db->now();
+```
+
+`NOW()`
+<br>
+<br>
+<br>
+**emptyValue()**
+
+Return:<br>
+SQL empty value
 
 
+Example:
+```
+$db = TauDb::init('mysql', new TauDbServer);
+echo "The empty value in MySQL is: " . $db->emptyValue();
+```
+
+`The empty value in MySql is: ''`
+<br>
+<br>
+<br>
+**fieldName($fieldName)**
+
+Retrieve a field name in SQL format
+
+Example:
+```
+$db = TauDb::init('mysql', new TauDbServer);
+echo $db->fieldName('u.name');
+```
+
+`` `u`.`name` ``
+<br>
+<br>
+<br>
+**insertSql($table, $data)**
+
+Primarily a helper function for ***insert()***, create an INSERT SQL statement.
+
+Parameters:
+<table>
+    <tr>
+        <td>$table</td>
+        <td>Name of table to insert data</td>
+    </tr>
+    <tr>
+        <td>$data</td>
+        <td>
+            Associative array of field names and data values to insert
+            in to the database table
+        </td>
+    </tr>
+</table>
+
+Return:
+The SQL INSERT statement
+
+Example:
+```
+$db = TauDb::init('mysql', new TauDbServer);
+echo $db->insertSql('users', array(
+	'name' => 'Fred Flinstone',
+	'email' => 'fred@bedrock.com',
+));
+```
+
+`` INSERT INTO `users` (`name`, `email`) VALUES ('Fred Flinstone', 'fred@bedrock.com') ``
+<br>
+<br>
+<br>
+**updateSql($table, $data, $where)**
+
+Primarily a helper function for **update()**, create an UPDATE SQL statement.
+
+Parameters:
+<table>
+    <tr>
+        <td>$table</td>
+        <td>Name of table to update data</td>
+    </tr>
+    <tr>
+        <td>$data</td>
+        <td>
+            Associative array of field names and data values to update
+            in to the database table
+        </td>
+    </tr>
+    <tr>
+        <td>$where</td>
+        <td>
+		    The "WHERE" clause to filter what rows are updated. May be a string
+		    or associative array of field name/value pairs. If an array, they
+		    are ANDed together.
+		</td>
+    </tr>
+</table>
+
+Example:
+```
+$db = TauDb::init('mysql', new TauDbServer);
+echo $db->updateSql('users', array(
+	'name' => 'Fred Flinstone',
+	'email' => 'fred@bedrock.com',
+), array('id' => 123));
+```
+
+`` UPDATE `users` SET `name` = 'Fred Flinstone', `email` = 'fred@bedrock.com' WHERE `id` = 123 ``
+<br>
+<br>
+<br>
 # TODOs
 
 Add multi-insert capability.
