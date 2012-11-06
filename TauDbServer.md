@@ -4,7 +4,7 @@ The TauDbServer class is used in conjunction with the TauDb class to specify con
 
 ```php5
 $server = new TauDbServer('database-name', 'username', 'password');
-$db = [[TauDb]]::init('mysql', $server);
+$db = TauDb::init('mysql', $server);
 ```
 
 ```php5
@@ -14,7 +14,7 @@ $server->username = 'username';
 $server->password = 'password';
 $server->host = 'db.example.com';
 $server->port = 90;
-$db = [[TauDb]]::init('mysql', $server);
+$db = TauDb::init('mysql', $server);
 ```
 
 
@@ -72,3 +72,6 @@ $db = [[TauDb]]::init('mysql', $server);
 **__construct($database, $username, $password, $host, $post)**
 
 All parameters correspond the properties listed above. All are optional and will use the defaults as indicated above if not supplied.
+
+# See Also
+* [[TauDb]]
