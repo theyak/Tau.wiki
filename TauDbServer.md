@@ -31,7 +31,7 @@ $db = TauDb::init('mysql', $server);
     <tbody>
         <tr>
             <td>$database</td>
-            <td>Default database to use.</td>
+            <td>Name of default database to use</td>
             <td></td>
         </tr>
     
@@ -56,14 +56,11 @@ $db = TauDb::init('mysql', $server);
         <tr>
             <td>$port</td>
             <td>Port for database server</td>
-            <td>0 (Each engine will define its default port if 0 is used. e.g., MySQL will use port 3306.)</td>
+            <td>
+                0 (Each engine will define its default port if 0 is used. e.g., MySQL will use port 3306.)
+            </td>
         </tr>
     
-        <tr>
-            <td>$database</td>
-            <td>Default database to use.</td>
-            <td></td>
-        </tr>
     </tbody>
 </table>
 
