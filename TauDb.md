@@ -578,7 +578,7 @@ $db->update('users', array(
 <br>
 <br>
 <br>
-***whereSql($where, $includeKeyword = true)***
+**whereSql($where, $includeKeyword = true)**
 
 Create a WHERE string for SQL statement. If an array is passed in, the WHERE
 is constructed based on the key and value pairs of the array and ANDed together.
@@ -682,7 +682,25 @@ var_dump($db->isField('fieldname', 'tablename'));
 <br>
 <br>
 <br>
+**setWriteDatabase($db)**
+For use in master/slave configuration, set's the database to write to
+in calls to **insert()**, **update()**, and **query()**.
 
+Parameters:
+<table>
+    <tr>
+        <td>$db</td>
+        <td>TauDb instance</td>
+    </tr>
+</table>
+
+Example:
+```
+$db = TauDb::init('mysql', new TauDbServer);
+$writeServer = new TauDbServer($dbName, $dbUser, $dbPass, $writeHost, $writePort);
+$writeDb = TauDb::init('mysql', $writeServer);
+$db->setWriteDatabase($writeDb);
+```
 
 
 # TODOs
