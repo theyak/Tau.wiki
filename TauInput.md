@@ -4,7 +4,7 @@ The TauInput module is a helper class for HTTP query and post variables
 
 # Static Methods
 
-**::int($fields, $default = 0, $post_only = false)**
+**::int($fields, $default = '', $post_only = false)**
 
 Parameters:
 <table>
@@ -12,23 +12,23 @@ Parameters:
         <td>$fields</td>
         <td>string|array</td>
         <td>
-		    Name of field or fields to retrieve. If more than one field is specified in an array,
-		    all fields will be searched until one is found.
-		</td>
+            Name of field or fields to retrieve. If more than one field is specified in an array,
+            all fields will be searched until one is found.
+        </td>
     </tr>
     <tr>
         <td>$default</td>
         <td>mixed</td>
         <td>
             Default value if field(s) does not exist.
-		</td>
+        </td>
     </tr>
     <tr>
         <td>$post_only</td>
         <td>boolean</td>
         <td>
             Whether to only search post query parameters.
-		</td>
+        </td>
     </tr>
 </table>
 
