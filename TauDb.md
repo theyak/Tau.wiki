@@ -53,9 +53,11 @@ TauDb Object, or more accurately, an object that inherits TauDb.
 **setCache(TauCache $cache)**
 
 Set the cache to use for SELECT queries.
+
 <br>
 <br>
 <br>
+
 **escape($value)**
 
 An extremely magical function that escapes PHP types to SQL types.
@@ -63,9 +65,11 @@ You can pass all sorts of crazy things in to this, null, the
 string "NOW()", a [[TauSqlExpression]], a string, a float, an
 integer, or a boolean. If none of the above are passed in, then it will
 just return the database's empty value.
+
 <br>
 <br>
 <br>
+
 **stringify($string, $quote = true)**
 
 Encode a string into a string suitable for use in a SQL statement,
@@ -90,9 +94,11 @@ echo "SELECT * FROM sometable WHERE name = " . $db->stringify('quotes"in\\'this;
 ```
 
 `SELECT * FROM sometable WHERE name = 'quotes\"in\'this;string'`
+
 <br>
 <br>
 <br>
+
 **inSetSql($field, $set, $negate)**
 
 Create an IN SET SQL expression, generally for use within in the WHERE clause.
@@ -127,9 +133,11 @@ echo "SELECT * FROM users WHERE " . $db->inSetSql('id', array(1, 2, 3), true);
 
 ``SELECT * FROM users WHERE `id` IN (1, 2, 3)``<br>
 ``SELECT * FROM users WHERE `id` NOT IN (1, 2, 3)``
+
 <br>
 <br>
 <br>
+
 **fetchOne($sql, $expires = 0)**
 
 Retrieve exactly one record from a SQL SELECT statement.
@@ -180,10 +188,10 @@ Parameters:
 Returns:<br>
 An object representation of the	record retrieved.
 
+<br>
+<br>
+<br>
 
-<br>
-<br>
-<br>
 **fetchAll($sql, $expires = 0)**
 
 Retrieve all records from a SQL SELECT statement.
@@ -207,10 +215,10 @@ Parameters:
 Returns:<br>
 An array of assocaitive array of the records retrieved.
 
+<br>
+<br>
+<br>
 
-<br>
-<br>
-<br>
 **fetchAllObject($sql, $expires = 0)**
 
 Retrieve all rows, each row as an object, from an SQL query
@@ -237,6 +245,7 @@ An array of records retrieved, each record as an object.
 <br>
 <br>
 <br>
+
 **fetchAllWithId($sql, $id = '', $expires = 0)**
 
 Retrieve all rows from an SQL query indexed by ID.
@@ -268,9 +277,11 @@ Parameters:
 
 Returns:<br>
 An associative array of assocaitive array of the records retrieved.
+
 <br>
 <br>
 <br>
+
 **fetchPairs($sql, $expires = 0)**
 
 Fetch pairs from the database. First value in result set is used as
@@ -294,9 +305,11 @@ Parameters:
 
 Returns:<br>
 An associative array of data.
+
 <br>
 <br>
 <br>
+
 **fetchColumn($sql, $expires = 0)**
 
 Fetch a column of values from the database.
@@ -319,9 +332,11 @@ Parameters:
 
 Returns:<br>
 An numerically indexed array of data.
+
 <br>
 <br>
 <br>
+
 **fetchValue($sql, $expires = 0)**
 
 Fetch a single value from the database. Very useful for thinks like
@@ -345,9 +360,11 @@ Parameters:
 
 Returns:<br>
 A value from the database
+
 <br>
 <br>
 <br>
+
 **insert($table, $data)**
 
 Inserts data in to a table
@@ -378,9 +395,11 @@ $db->insert('users', array(
     'email' => 'fred@bedrock.com',
 ));
 ```
+
 <br>
 <br>
 <br>
+
 **update($table, $data)**
 
 Parameters:
@@ -418,9 +437,11 @@ $db->update('users', array(
     'email' => 'fred@bedrock.com',
 ), array('id' => 123));
 ```
+
 <br>
 <br>
 <br>
+
 **whereSql($where, $includeKeyword = true)**
 
 Create a WHERE string for SQL statement. If an array is passed in, the WHERE
@@ -455,9 +476,11 @@ $db->whereSql('where id = 1 AND class = 4);
 $db->whereSql('id = 1 AND class = 4');
 $db->whereSql(array('id' => 1, 'class' => 4));
 ```
+
 <br>
 <br>
 <br>
+
 **select($sql, $expires = 0)**
 
 Perform a SELECT, or read, query to the database. This method should always
@@ -484,9 +507,11 @@ Parameters:
 
 Returns:<br>
 A result set handle to be used with **fetch()**.
+
 <br>
 <br>
 <br>
+
 **query($sql, $expires = 0)**
 
 Perform a write query, such as INSERT or UPDATE to the database. You
@@ -510,8 +535,11 @@ Parameters:
         </td>
     </tr>
 </table>
+
 <br>
 <br>
+<br>
+
 **fetch($resultSet = null)**
 
 Fetch a row from the datbase based on a result set obtained from **select()**.
@@ -528,8 +556,11 @@ Parameter:
 		</td>
     </tr>
 </table>
+
 <br>
 <br>
+<br>
+
 **freeResult($resultSet)**
 
 Release result set, obtained from **select()** from memory.
@@ -545,8 +576,11 @@ Parameter:
 		</td>
     </tr>
 </table>
+
 <br>
 <br>
+<br>
+
 **isTable($table, $dbName = null)**
 
 Check if table exists in database.
@@ -574,9 +608,11 @@ Example:
 ```
 var_dump($db->isTable('tablename'));
 ```
+
 <br>
 <br>
 <br>
+
 **isField($field, $table, $dbName = null)**
 
 Check if field exists in a table.
@@ -611,9 +647,11 @@ Example:
 ```
 var_dump($db->isField('fieldname', 'tablename'));
 ```
+
 <br>
 <br>
 <br>
+
 **setWriteDatabase($db)**
 For use in master/slave configuration, set's the database to write to
 in calls to **insert()**, **update()**, and **query()**.
@@ -633,28 +671,36 @@ $writeServer = new TauDbServer($dbName, $dbUser, $dbPass, $writeHost, $writePort
 $writeDb = TauDb::init('mysql', $writeServer);
 $db->setWriteDatabase($writeDb);
 ```
+
 <br>
 <br>
 <br>
+
 **insertId()**
 
 Retrieve ID from last database INSERT operation
+
 <br>
 <br>
 <br>
+
 **affectedRows()**
 
 Retrieve number of rows affected from last database INSERT or UPDATE operation.
+
 <br>
 <br>
 <br>
+
 **nullValue()**
 
 Return:<br>
 SQL Null value
+
 <br>
 <br>
 <br>
+
 **now()**
 
 Return:<br>
@@ -667,9 +713,11 @@ echo $db->now();
 ```
 
 `NOW()`
+
 <br>
 <br>
 <br>
+
 **emptyValue()**
 
 Return:<br>
@@ -683,9 +731,11 @@ echo "The empty value in MySQL is: " . $db->emptyValue();
 ```
 
 `The empty value in MySql is: ''`
+
 <br>
 <br>
 <br>
+
 **fieldName($fieldName)**
 
 Retrieve a field name in SQL format
@@ -697,9 +747,11 @@ echo $db->fieldName('u.name');
 ```
 
 `` `u`.`name` ``
+
 <br>
 <br>
 <br>
+
 **insertSql($table, $data)**
 
 Primarily a helper function for ***insert()***, create an INSERT SQL statement.
@@ -732,9 +784,11 @@ echo $db->insertSql('users', array(
 ```
 
 `` INSERT INTO `users` (`name`, `email`) VALUES ('Fred Flinstone', 'fred@bedrock.com') ``
+
 <br>
 <br>
 <br>
+
 **updateSql($table, $data, $where)**
 
 Primarily a helper function for **update()**, create an UPDATE SQL statement.
@@ -772,9 +826,11 @@ echo $db->updateSql('users', array(
 ```
 
 `` UPDATE `users` SET `name` = 'Fred Flinstone', `email` = 'fred@bedrock.com' WHERE `id` = 123 ``
+
 <br>
 <br>
 <br>
+
 # TODOs
 
 Add multi-insert capability.
