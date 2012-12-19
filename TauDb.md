@@ -66,16 +66,20 @@ just return the database's empty value.
 <br>
 <br>
 <br>
-**stringify($string)**
+**stringify($string, $quote = true)**
 
 Encode a string into a string suitable for use in a SQL statement,
 including proper escaping and quotations around value.
 
-Parameter:
+Parameters:
 <table>
     <tr>
         <td>$string</td>
         <td>String to prepare for use in SQL statement.</td>
+    </tr>
+    <tr>
+        <td>$quote (optional)</td>
+        <td>Specifies whether or not to quote string. You usually want this true unless escaping field names or other SQL code. Defaults to true.</td>
     </tr>
 </table>
 
@@ -108,9 +112,9 @@ Parameters:
     <tr>
         <td>$negate</td>
         <td>
-		    Boolean flag indicating if the result should be negated,
-		    i.e., NOT IN set. Defaults to false
-		</td>
+           Boolean flag indicating if the result should be negated,
+           i.e., NOT IN set. Defaults to false
+        </td>
     </tr>
 </table>
 
@@ -126,7 +130,7 @@ echo "SELECT * FROM users WHERE " . $db->inSetSql('id', array(1, 2, 3), true);
 <br>
 <br>
 <br>
-**fetchOne($sql, $ttl = 0)**
+**fetchOne($sql, $expires = 0)**
 
 Retrieve exactly one record from a SQL SELECT statement.
 
@@ -138,20 +142,49 @@ Parameters:
         <td>SQL query. Should only be a read query such as SELECT</td>
     </tr>
     <tr>
-        <td>$ttl</td>
+        <td>$expires</td>
         <td>int</td>
         <td>
-            Time, in seconds, to cache result, if a cache has been set
+            Time, in seconds, to keep data in cache
         </td>
     </tr>
 </table>
 
 Returns:<br>
 An assocaitive array of the record retrieved.
+
 <br>
 <br>
 <br>
-**fetchAll($sql, $ttl = 0)**
+
+**fetchOneObject($sql, $expires = 0)**
+
+Retrieve exactly one record from a SQL SELECT statement.
+
+Parameters:
+<table>
+    <tr>
+        <td>$sql</td>
+        <td>string</td>
+        <td>SQL query. Should only be a read query such as SELECT</td>
+    </tr>
+    <tr>
+        <td>$expires</td>
+        <td>int</td>
+        <td>
+            Time, in seconds, to keep data in cache
+        </td>
+    </tr>
+</table>
+
+Returns:<br>
+An object representation of the	record retrieved.
+
+
+<br>
+<br>
+<br>
+**fetchAll($sql, $expires = 0)**
 
 Retrieve all records from a SQL SELECT statement.
 
@@ -163,20 +196,48 @@ Parameters:
         <td>SQL query. Should only be a read query such as SELECT</td>
     </tr>
     <tr>
-        <td>$ttl</td>
+        <td>$expires</td>
         <td>int</td>
         <td>
-            Time, in seconds, to cache result, if a cache has been set
+            Time, in seconds, to keep data in cache
         </td>
     </tr>
 </table>
 
 Returns:<br>
 An array of assocaitive array of the records retrieved.
+
+
 <br>
 <br>
 <br>
-**fetchAllWithId($sql, $id = '', $ttl = 0)**
+**fetchAllObject($sql, $expires = 0)**
+
+Retrieve all rows, each row as an object, from an SQL query
+
+Parameters:
+<table>
+    <tr>
+        <td>$sql</td>
+        <td>string</td>
+        <td>SQL query. Should only be a read query such as SELECT</td>
+    </tr>
+    <tr>
+        <td>$expires</td>
+        <td>int</td>
+        <td>
+            Time, in seconds, to keep data in cache
+        </td>
+    </tr>
+</table>
+
+Returns:<br>
+An array of records retrieved, each record as an object.
+
+<br>
+<br>
+<br>
+**fetchAllWithId($sql, $id = '', $expires = 0)**
 
 Retrieve all rows from an SQL query indexed by ID.
 
@@ -197,10 +258,10 @@ Parameters:
 		</td>
 	</tr>
     <tr>
-        <td>$ttl</td>
+        <td>$expires</td>
         <td>int</td>
         <td>
-            Time, in seconds, to cache result, if a cache has been set
+            Time, in seconds, to keep data in cache
         </td>
     </tr>
 </table>
@@ -210,7 +271,7 @@ An associative array of assocaitive array of the records retrieved.
 <br>
 <br>
 <br>
-**fetchPairs($sql, $ttl = 0)**
+**fetchPairs($sql, $expires = 0)**
 
 Fetch pairs from the database. First value in result set is used as
 array key and second value in result set is set as value.
@@ -223,10 +284,10 @@ Parameters:
         <td>SQL query. Should only be a read query such as SELECT</td>
     </tr>
     <tr>
-        <td>$ttl</td>
+        <td>$expires</td>
         <td>int</td>
         <td>
-            Time, in seconds, to cache result, if a cache has been set
+            Time, in seconds, to keep data in cache
         </td>
     </tr>
 </table>
@@ -236,7 +297,7 @@ An associative array of data.
 <br>
 <br>
 <br>
-**fetchColumn($sql, $ttl = 0)**
+**fetchColumn($sql, $expires = 0)**
 
 Fetch a column of values from the database.
 
@@ -248,10 +309,10 @@ Parameters:
         <td>SQL query. Should only be a read query such as SELECT</td>
     </tr>
     <tr>
-        <td>$ttl</td>
+        <td>$expires</td>
         <td>int</td>
         <td>
-            Time, in seconds, to cache result, if a cache has been set
+            Time, in seconds, to keep data in cache
         </td>
     </tr>
 </table>
@@ -261,7 +322,7 @@ An numerically indexed array of data.
 <br>
 <br>
 <br>
-**fetchValue($sql, $ttl = 0)**
+**fetchValue($sql, $expires = 0)**
 
 Fetch a single value from the database. Very useful for thinks like
 SELECT COUNT(*) FROM ... WHERE ...
@@ -274,10 +335,10 @@ Parameters:
         <td>SQL query. Should only be a read query such as SELECT</td>
     </tr>
     <tr>
-        <td>$ttl</td>
+        <td>$expires</td>
         <td>int</td>
         <td>
-            Time, in seconds, to cache result, if a cache has been set
+            Time, in seconds, to keep data in cache
         </td>
     </tr>
 </table>
@@ -397,7 +458,7 @@ $db->whereSql(array('id' => 1, 'class' => 4));
 <br>
 <br>
 <br>
-**select($sql, $ttl = 0)**
+**select($sql, $expires = 0)**
 
 Perform a SELECT, or read, query to the database. This method should always
 be used for read queries, espeically in master/slave setups.
@@ -413,10 +474,10 @@ Parameters:
         <td>SQL query. Should only be a read query such as SELECT</td>
     </tr>
     <tr>
-        <td>$ttl</td>
+        <td>$expires</td>
         <td>int</td>
         <td>
-            Time, in seconds, to cache result, if a cache has been set
+            Time, in seconds, to keep data in cache
         </td>
     </tr>
 </table>
@@ -426,7 +487,7 @@ A result set handle to be used with **fetch()**.
 <br>
 <br>
 <br>
-**query($sql, $ttl = 0)**
+**query($sql, $expires = 0)**
 
 Perform a write query, such as INSERT or UPDATE to the database. You
 can pass a SELECT statement in, but it will simply call the **select** method.
@@ -442,11 +503,10 @@ Parameters:
         <td>SQL query. Should only be a read query such as SELECT</td>
     </tr>
     <tr>
-        <td>$ttl</td>
+        <td>$expires</td>
         <td>int</td>
         <td>
-            Time, in seconds, to cache result, if a cache has been set
-            and the SQL query is actually a SELECT query.
+            Time, in seconds, to keep data in cache. Only valid if query is SELECT.
         </td>
     </tr>
 </table>
