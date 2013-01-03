@@ -261,11 +261,11 @@ Parameters:
         <td>$id</td>
         <td>string</td>
         <td>
-		    Name of field to use as an ID and subsquently the key of
-		    the returned associativate array. If left blank,
-		    the first field is used.
-		</td>
-	</tr>
+	    Name of field to use as an ID and subsquently the key of
+	    the returned associativate array. If left blank,
+	    the first field is used.
+	</td>
+    </tr>
     <tr>
         <td>$expires</td>
         <td>int</td>
@@ -423,10 +423,10 @@ Parameters:
         <td>$where</td>
         <td>string|array</td>
         <td>
-		    The "WHERE" clause to filter what rows are updated. May be a string
-		    or associative array of field name/value pairs. If an array, they
-		    are ANDed together.
-		</td>
+	    The "WHERE" clause to filter what rows are updated. May be a string
+	    or associative array of field name/value pairs. If an array, they
+	    are ANDed together.
+	</td>
     </tr>
 </table>
 Example:
@@ -435,6 +435,7 @@ $db = TauDb::init('mysql', new TauDbServer);
 $db->update('users', array(
     'name' => 'Fred Flinstone',
     'email' => 'fred@bedrock.com',
+    'counter' => new TauSqlExpression('counter + 1'),
 ), array('id' => 123));
 ```
 
@@ -455,24 +456,25 @@ Parameters:
         <td>$where</td>
         <td>string|array</td>
         <td>
-		    The "WHERE" clause to filter what rows are updated. May be a string
-		    or associative array of field name/value pairs. If an array, they
-		    are ANDed together.
-		</td>
-	</tr>
-	<tr>
-		<td>$includeKeyword</td>
-		<td>boolean</td>
-		<td>
-		    Flag indicating if the keyword "WHERE" should be included in result.
-		    Defaults to true
-		</td>
+	    The "WHERE" clause to filter what rows are updated. May be a string
+	    or associative array of field name/value pairs. If an array, they
+	    are ANDed together.
+	</td>
+    </tr>
+    <tr>
+	<td>$includeKeyword</td>
+	<td>boolean</td>
+	<td>
+	    Flag indicating if the keyword "WHERE" should be included in result.
+	    Defaults to true
+	</td>
     </tr>
 </table>
 
 Examples:
 ```
-$db->whereSql('where id = 1 AND class = 4);
+// The following are all equivalent
+$db->whereSql('where id = 1 AND class = 4');
 $db->whereSql('id = 1 AND class = 4');
 $db->whereSql(array('id' => 1, 'class' => 4));
 ```
@@ -550,10 +552,10 @@ Parameter:
         <td>$resultSet</td>
         <td>Result Set</td>
         <td>
-			Result set obtained from a **select
-			()** call. If empty,
-			the last result set is used.
-		</td>
+		Result set obtained from a **select
+		()** call. If empty,
+		the last result set is used.
+	</td>
     </tr>
 </table>
 
@@ -570,10 +572,10 @@ Parameter:
         <td>$resultSet</td>
         <td>Result Set</td>
         <td>
-			Result set obtained from a **select
-			()** call. If empty,
-			the last result set is used.
-		</td>
+		Result set obtained from a **select
+		()** call. If empty,
+		the last result set is used.
+	</td>
     </tr>
 </table>
 
@@ -596,11 +598,11 @@ Parameters:
 	</tr>
 	<tr>
         <td>$dbName</td>
-		<td>string</td>
-		<td>
-		    Name of database from which to check if table exists. If
-		    empty, the currently active database is used.
-		</td>
+	<td>string</td>
+	<td>
+	    Name of database from which to check if table exists. If
+	    empty, the currently active database is used.
+	</td>
     </tr>
 </table>
 
@@ -820,12 +822,13 @@ Example:
 ```
 $db = TauDb::init('mysql', new TauDbServer);
 echo $db->updateSql('users', array(
-	'name' => 'Fred Flinstone',
-	'email' => 'fred@bedrock.com',
+    'name' => 'Fred Flinstone',
+    'email' => 'fred@bedrock.com',
+    'counter' => new TauSqlExpression('counter + 1'),
 ), array('id' => 123));
 ```
 
-`` UPDATE `users` SET `name` = 'Fred Flinstone', `email` = 'fred@bedrock.com' WHERE `id` = 123 ``
+`` UPDATE `users` SET `name` = 'Fred Flinstone', `email` = 'fred@bedrock.com', counter = counter + 1 WHERE `id` = 123 ``
 
 <br>
 <br>
