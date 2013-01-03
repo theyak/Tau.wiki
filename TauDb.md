@@ -828,7 +828,7 @@ echo $db->updateSql('users', array(
 ), array('id' => 123));
 ```
 
-`` UPDATE `users` SET `name` = 'Fred Flinstone', `email` = 'fred@bedrock.com', counter = counter + 1 WHERE `id` = 123 ``
+`` UPDATE `users` SET `name` = 'Fred Flinstone', `email` = 'fred@bedrock.com', `counter` = counter + 1 WHERE `id` = 123 ``
 
 <br>
 <br>
