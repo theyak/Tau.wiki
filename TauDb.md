@@ -483,6 +483,53 @@ $db->whereSql(array('id' => 1, 'class' => 4));
 <br>
 <br>
 
+
+
+**limitSql($start, $limit = null)**
+
+Create a LIMIT string for SQL.
+
+Parameters:
+<table>
+    <tr>
+        <td>$start</td>
+        <td>int</td>
+        <td>
+            The row number to start retrieval at, or, if $limit === null,
+            the number of rows to retrieve.
+	</td>
+    </tr>
+    <tr>
+	<td>$limit</td>
+	<td>int</td>
+	<td>
+	    Number of rows to retrieve. If null, $start will be used to
+	    determine number of rows to retrieve starting with first $row
+	</td>
+    </tr>
+</table>
+
+Examples:
+```
+// SQL query for retrieving first 10 rows
+echo $db->limitSql(10);
+>>> LIMIT 10
+
+// Same as above
+echo $db->limitSql(0, 10);
+>>> LIMIT 10
+
+// SQL query for retrieving 10 rows starting from row 5
+echo $db->limiSql(5, 10);
+>>> LIMIT 5, 10
+```
+
+<br>
+<br>
+<br>
+
+
+
 **select($sql, $expires = 0)**
 
 Perform a SELECT, or read, query to the database. This method should always
