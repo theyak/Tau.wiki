@@ -886,6 +886,9 @@ echo $db->updateSql('users', array(
 # SELECT Method Chaining
 As of version 1.1, a rudimentary system of method chaining is available. 
 
+You should not use this, or any similar libraries, if performance is critical. Developing
+your own SQL string will always run a lot faster than constructing with method chaining.
+
 ### Methods
 **fields($fields)**
 
