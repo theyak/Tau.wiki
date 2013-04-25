@@ -1,5 +1,7 @@
 The TauDb module serves as a basic DBAL (Database Abstract Layer). I must say it is quite basic at the moment. If we are lucky it will be improved upon in the future.
 
+As of version 1.1, the DBAL supports method chaining for SELECT queries. See end of document for method chaining methods and examples.
+
 # Example
 
 ```php5
@@ -881,9 +883,52 @@ echo $db->updateSql('users', array(
 <br>
 <br>
 
+# SELECT Method Chaining
+As of version 1.1, a rudimentary system of method chaining is available. 
+
+### Methods
+**fields($fields)**
+
+   List of fields to user for SELECT query
+
+**from($table)**
+
+    Table to use for SELECT query
+
+**where($field, $value)**
+
+    Where option for SELECT query
+
+**or_where($field, $value)**
+
+    OR where option for SELECT query
+
+**limit($limit, $start)**
+
+    Limit values for SELECT query
+
+**sql($table = '', $limit = 0, $start = 0)**
+
+    Builds the SQL statement for the SELECT builder
+
+### Examples
+Retrieve SQL string to select 4 rows from config table starting from row 20:
+
+    echo $db->sql('config', 4, 20);
+    >>> SELECT * FROM config LIMIT 20, 4
+
+Retrieve row from table. Equivalent to SELECT name FROM config WHERE (`key` = 'piggy') OR (`key` = 'horsie')
+
+    $row = $db
+       ->from('config')
+       ->fields('name')
+       ->where('key', 'piggy')
+       ->or_where('key', 'horsie')
+       ->fetchOne();
+
+
 # TODOs
 
-Add multi-insert capability.
 
 # See Also
 * [[TauSqlExpression]]
