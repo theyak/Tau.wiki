@@ -920,8 +920,10 @@ Retrieve SQL string to select 4 rows from config table starting from row 20:
     echo $db->sql('config', 4, 20);
     >>> SELECT * FROM config LIMIT 20, 4
 
-Retrieve row from table. Equivalent to SELECT name FROM config WHERE (`key` = 'piggy') OR (`key` = 'horsie')
+Retrieve row from table. 
 
+    // Equivalent, but much more CPU and memory work, to:
+    // $db->fetchOne("SELECT name FROM config WHERE (`key` = 'piggy') OR (`key` = 'horsie')");
     $row = $db
        ->from('config')
        ->fields('name')
