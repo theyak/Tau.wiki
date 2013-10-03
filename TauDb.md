@@ -402,7 +402,7 @@ $db->insert('users', array(
 <br>
 <br>
 
-**update($table, $data)**
+**update($table, $data, $where)**
 
 Parameters:
 <table>
@@ -435,6 +435,50 @@ Example:
 ```
 $db = TauDb::init('mysql', new TauDbServer);
 $db->update('users', array(
+    'name' => 'Fred Flinstone',
+    'email' => 'fred@bedrock.com',
+    'counter' => new TauSqlExpression('counter + 1'),
+), array('id' => 123));
+```
+<br>
+<br>
+<br>
+
+**insertUpdate($table, $data, $where)**
+
+Parameters:
+<table>
+    <tr>
+        <td>$table</td>
+        <td>string</td>
+        <td>Name of table to update data</td>
+    </tr>
+    <tr>
+        <td>$data</td>
+        <td>
+            Associative Array
+        </td>
+        <td>
+            Field names and data values to update
+            in to the database table
+        </td>
+    </tr>
+    <tr>
+        <td>$where</td>
+        <td>string|array</td>
+        <td>
+	    The "WHERE" clause to filter what rows are updated. May be a string
+	    or associative array of field name/value pairs. If an array, they
+	    are ANDed together.
+	</td>
+    </tr>
+</table>
+Example:
+```
+// Update row with id 123 with Fred Flinstone or add it if ID 123 doesn't exist.
+$db = TauDb::init('mysql', new TauDbServer);
+$db->insertUpdate('users', array(
+    'id' => 123,
     'name' => 'Fred Flinstone',
     'email' => 'fred@bedrock.com',
     'counter' => new TauSqlExpression('counter + 1'),
