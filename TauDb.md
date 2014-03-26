@@ -101,6 +101,28 @@ echo "SELECT * FROM sometable WHERE name = " . $db->stringify('quotes"in\\'this;
 <br>
 <br>
 
+**datetime($time)**
+
+Converts and valid PHP time, including those accepted by strtotime() to a representation used by the database. For MySQL this is YYYY-MM-DD HH:MM:SS.
+
+Parameters:
+<table>
+    <tr>
+        <td>$time</td>
+        <td>The timestamp or string which can be converted by strtotime to convert. (Default: "now")</td>
+    </tr>
+</table>
+
+Example:
+```
+$db = TauDb::init('mysql', new TauDbServer);
+$insert = [ "user_id" => $user_id, "created_at" => $db->datetime( "now" ) ];
+$db->insert( 'table', $insert );
+```
+<br>
+<br>
+<br>
+
 **inSetSql($field, $set, $negate)**
 
 Create an IN SET SQL expression, generally for use within in the WHERE clause.
