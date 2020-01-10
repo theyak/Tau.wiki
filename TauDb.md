@@ -466,7 +466,54 @@ $db->update('users', array(
 <br>
 <br>
 
+**upsert($table, $insert, $update = null)**
+
+Inserts data or updates data if a unique key already exists.
+
+Parameters:
+<table>
+    <tr>
+        <td>$table</td>
+        <td>string</td>
+        <td>Name of table to insert or update data</td>
+    </tr>
+    <tr>
+        <td>$insert</td>
+        <td>
+            Associative Array
+        </td>
+        <td>
+            Data to be inserted if record does not currently exist
+        </td>
+    </tr>
+    <tr>
+        <td>$update</td>
+        <td>Associative Array</td>
+        <td>
+            Data to update if record already exists. If not provided,
+            the data in $insert is used.
+    	</td>
+    </tr>
+</table>
+Example:
+```
+// Insert Fred for his new job at Spacley Sprockets based on the unique
+// key _email_. If the email does not exist, a new row is inserted into
+// the database. If the row does exist, it will be overwritten with
+// the specified data. In this case, it updates name to Fred Flinstone.
+$db = TauDb::init('mysql', new TauDbServer);
+$db->upsert('users', [
+    'name' => 'Fred Flinstone',
+    'email' => 'fred@spacelysprocekts.com',
+]);
+```
+
+
 **insertUpdate($table, $data, $where)**
+
+Performs a SELECT on data to see if it exists. If not found, then a new
+row is inserted. If found, then the row is updated. This is subject
+to race conditions. Upsert() should be used if at all possible.
 
 Parameters:
 <table>
@@ -497,14 +544,13 @@ Parameters:
 </table>
 Example:
 ```
-// Update row with id 123 with Fred Flinstone or add it if ID 123 doesn't exist.
+// Fred has a new job at Spacley Sprockets. Add Fred to the
+// database or replace a current row with email fred@bedrock.com
 $db = TauDb::init('mysql', new TauDbServer);
-$db->insertUpdate('users', array(
-    'id' => 123,
+$db->insertUpdate('users', [
     'name' => 'Fred Flinstone',
-    'email' => 'fred@bedrock.com',
-    'counter' => new TauSqlExpression('counter + 1'),
-), array('id' => 123));
+    'email' => 'fred@spacelysprockes.com',
+], ['email' => 'fred@bedrock.com']);
 ```
 
 <br>
