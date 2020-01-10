@@ -90,7 +90,7 @@ Parameters:
 </table>
 
 Example:
-```
+```php
 $db = TauDb::init('mysql', new TauDbServer);
 echo "SELECT * FROM sometable WHERE name = " . $db->stringify('quotes"in\\'this;string');
 ```
@@ -114,7 +114,7 @@ Parameters:
 </table>
 
 Example:
-```
+```php
 $db = TauDb::init('mysql', new TauDbServer);
 $insert = [ "user_id" => $user_id, "created_at" => $db->datetime( "now" ) ];
 $db->insert( 'table', $insert );
@@ -412,7 +412,8 @@ Parameters:
     </tr>
 </table>
 Example:
-```
+
+```php
 $db = TauDb::init('mysql', new TauDbServer);
 $db->insert('users', array(
     'name' => 'Fred Flinstone',
@@ -454,7 +455,8 @@ Parameters:
     </tr>
 </table>
 Example:
-```
+
+```php
 $db = TauDb::init('mysql', new TauDbServer);
 $db->update('users', array(
     'name' => 'Fred Flinstone',
@@ -496,7 +498,8 @@ Parameters:
     </tr>
 </table>
 Example:
-```
+
+```php
 // Insert Fred for his new job at Spacley Sprockets based on the unique
 // key _email_. If the email does not exist, a new row is inserted into
 // the database. If the row does exist, it will be overwritten with
@@ -507,6 +510,10 @@ $db->upsert('users', [
     'email' => 'fred@spacelysprocekts.com',
 ]);
 ```
+<br>
+<br>
+<br>
+
 
 
 **insertUpdate($table, $data, $where)**
@@ -543,7 +550,8 @@ Parameters:
     </tr>
 </table>
 Example:
-```
+
+```php
 // Fred has a new job at Spacley Sprockets. Add Fred to the
 // database or replace a current row with email fred@bedrock.com
 $db = TauDb::init('mysql', new TauDbServer);
@@ -816,6 +824,7 @@ var_dump($db->isField('fieldname', 'tablename'));
 <br>
 
 **setWriteDatabase($db)**
+
 For use in master/slave configuration, set's the database to write to
 in calls to **insert()**, **update()**, and **query()**.
 
