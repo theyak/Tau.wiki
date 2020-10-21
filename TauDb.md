@@ -457,12 +457,11 @@ Parameters:
 Example:
 
 ```php
-$db = TauDb::init('mysql', new TauDbServer);
-$db->update('users', array(
+$db->update('users', [
     'name' => 'Fred Flinstone',
     'email' => 'fred@bedrock.com',
-    'counter' => new TauSqlExpression('counter + 1'),
-), array('id' => 123));
+    'counter' => $db->raw('`counter` + 1'),
+], ['id' => 123]);
 ```
 <br>
 <br>
