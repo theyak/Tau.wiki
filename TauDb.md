@@ -6,7 +6,7 @@ As of version 1.1, the DBAL supports method chaining for SELECT queries. See end
 
 ```php5
 $server = new TauDbServer('database-name', 'username', 'password');
-$db = TauDB::init('mysql', $server);
+$db = TauDB::init('mysqli', $server);
 ```
 
 # Properties
