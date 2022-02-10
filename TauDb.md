@@ -91,7 +91,7 @@ Parameters:
 
 Example:
 ```php
-$db = TauDb::init('mysql', new TauDbServer);
+$db = TauDb::init('mysqli', new TauDbServer);
 echo "SELECT * FROM sometable WHERE name = " . $db->stringify('quotes"in\\'this;string');
 ```
 
@@ -100,6 +100,39 @@ echo "SELECT * FROM sometable WHERE name = " . $db->stringify('quotes"in\\'this;
 <br>
 <br>
 <br>
+
+
+**raw($string)**
+
+Return a TauSqlExpression object, which is passed into the query as is, with no escaping. Use only when you really know what you want to put in the query.
+
+Parameters:
+<table>
+    <tr>
+        <td>$string</td>
+        <td>A string containing an SQL expression</td>
+    </tr>
+</table>
+
+Example:
+```php
+$db = TauDb::init('mysqli', new TauDbServer);
+$update = ['counter' => $db->raw('`counter` + 1')];
+$where = ['user_id' => 4];
+$db->update('user_logins', $update, $where);
+```
+
+Runs the query:
+```sql
+UPDATE `user_logins`
+SET `counter` = `counter` + 1
+WHERE `user_id` = 4
+```
+
+<br>
+<br>
+<br>
+
 
 **datetime($time)**
 
@@ -115,7 +148,7 @@ Parameters:
 
 Example:
 ```php
-$db = TauDb::init('mysql', new TauDbServer);
+$db = TauDb::init('mysqli', new TauDbServer);
 $insert = [ "user_id" => $user_id, "created_at" => $db->datetime( "now" ) ];
 $db->insert( 'table', $insert );
 ```
@@ -150,7 +183,7 @@ Parameters:
 
 Example:
 ```php
-$db = TauDb::init('mysql', new TauDbServer);
+$db = TauDb::init('mysqli', new TauDbServer);
 echo "SELECT * FROM users WHERE " . $db->in('id', array(1, 2, 3)) . '<br>';
 echo "SELECT * FROM users WHERE " . $db->in('id', array(1, 2, 3), true);
 ```
@@ -414,11 +447,11 @@ Parameters:
 Example:
 
 ```php
-$db = TauDb::init('mysql', new TauDbServer);
-$db->insert('users', array(
+$db = TauDb::init('mysqli', new TauDbServer);
+$db->insert('users', [
     'name' => 'Fred Flinstone',
     'email' => 'fred@bedrock.com',
-));
+]);
 ```
 
 <br>
@@ -503,7 +536,7 @@ Example:
 // key _email_. If the email does not exist, a new row is inserted into
 // the database. If the row does exist, it will be overwritten with
 // the specified data. In this case, it updates name to Fred Flinstone.
-$db = TauDb::init('mysql', new TauDbServer);
+$db = TauDb::init('mysqli', new TauDbServer);
 $db->upsert('users', [
     'name' => 'Fred Flinstone',
     'email' => 'fred@spacelysprocekts.com',
@@ -553,7 +586,7 @@ Example:
 ```php
 // Fred has a new job at Spacley Sprockets. Add Fred to the
 // database or replace a current row with email fred@bedrock.com
-$db = TauDb::init('mysql', new TauDbServer);
+$db = TauDb::init('mysqli', new TauDbServer);
 $db->insertUpdate('users', [
     'name' => 'Fred Flinstone',
     'email' => 'fred@spacelysprockes.com',
@@ -837,9 +870,9 @@ Parameters:
 
 Example:
 ```
-$db = TauDb::init('mysql', new TauDbServer);
+$db = TauDb::init('mysqli', new TauDbServer);
 $writeServer = new TauDbServer($dbName, $dbUser, $dbPass, $writeHost, $writePort);
-$writeDb = TauDb::init('mysql', $writeServer);
+$writeDb = TauDb::init('mysqli', $writeServer);
 $db->setWriteDatabase($writeDb);
 ```
 
@@ -879,7 +912,7 @@ SQL function to get current time.
 
 Example:
 ```php
-$db = TauDb::init('mysql', new TauDbServer);
+$db = TauDb::init('mysqli', new TauDbServer);
 echo $db->now();
 ```
 
@@ -897,7 +930,7 @@ SQL empty value
 
 Example:
 ```
-$db = TauDb::init('mysql', new TauDbServer);
+$db = TauDb::init('mysqli', new TauDbServer);
 echo "The empty value in MySQL is: " . $db->emptyValue();
 ```
 
@@ -913,7 +946,7 @@ Retrieve a field name in SQL format
 
 Example:
 ```
-$db = TauDb::init('mysql', new TauDbServer);
+$db = TauDb::init('mysqli', new TauDbServer);
 echo $db->fieldName('u.name');
 ```
 
@@ -947,7 +980,7 @@ The SQL INSERT statement
 
 Example:
 ```
-$db = TauDb::init('mysql', new TauDbServer);
+$db = TauDb::init('mysqli', new TauDbServer);
 echo $db->insertSql('users', array(
 	'name' => 'Fred Flinstone',
 	'email' => 'fred@bedrock.com',
@@ -989,12 +1022,12 @@ Parameters:
 
 Example:
 ```
-$db = TauDb::init('mysql', new TauDbServer);
-echo $db->updateSql('users', array(
+$db = TauDb::init('mysqli', new TauDbServer);
+echo $db->updateSql('users', [
     'name' => 'Fred Flinstone',
     'email' => 'fred@bedrock.com',
-    'counter' => new TauSqlExpression('counter + 1'),
-), array('id' => 123));
+    'counter' => $db->raw('counter + 1'),
+], ['id' => 123]);
 ```
 
 `` UPDATE `users` SET `name` = 'Fred Flinstone', `email` = 'fred@bedrock.com', `counter` = counter + 1 WHERE `id` = 123 ``
