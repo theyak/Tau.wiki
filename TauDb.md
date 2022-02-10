@@ -1,4 +1,4 @@
-The TauDb module serves as a basic DBAL (Database Abstract Layer). I must say it is quite basic at the moment. If we are lucky it will be improved upon in the future.
+The TauDb module serves as a basic DBAL (Database Abstract Layer). I must say it is quite basic at the moment. 
 
 As of version 1.1, the DBAL supports method chaining for SELECT queries. See end of document for method chaining methods and examples.
 
