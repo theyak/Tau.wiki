@@ -63,8 +63,8 @@ Set the cache to use for SELECT queries.
 **escape($value)**
 
 An extremely magical function that escapes PHP types to SQL types.
-You can pass all sorts of crazy things in to this, null, the
-string "NOW()", a [[TauSqlExpression]], a string, a float, an
+You can pass all sorts of crazy things in to this, null, a `DateTime` value,
+a [[TauSqlExpression]], a string, a float, an
 integer, or a boolean. If none of the above are passed in, then it will
 just return the database's empty value.
 
