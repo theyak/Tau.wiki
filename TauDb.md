@@ -35,13 +35,13 @@ Parameters:
 <table>
     <tr>
         <td>$engine</td>
-        <td>The database engine to you. Currently only supports mysql :(</td>
+        <td>The database engine to you. Currently only supports mysqli :(</td>
     </tr>
     <tr>
         <td>$server</td>
         <td>
             An instance of TauDbServer which provides information about the database
-            conntection and database to use.
+            connection and database to use.
         </td>
     </tr>
 </table>
