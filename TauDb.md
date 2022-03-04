@@ -156,8 +156,8 @@ $db->insert( 'table', $insert );
 <br>
 <br>
 
-**inSet($field, $set, $negate)**
-**in($field, $set)**
+**inSet($field, $set, $negate)**<br>
+**in($field, $set)**<br>
 **notIn($field, $set)**
 
 Create an IN SET SQL expression, generally for use within in the WHERE clause.
@@ -188,6 +188,7 @@ Example:
 $db = TauDb::init('mysqli', new TauDbServer);
 echo "SELECT * FROM users WHERE " . $db->inSet('id', array(1, 2, 3)) . '<br>';
 echo "SELECT * FROM users WHERE " . $db->inSet('id', array(1, 2, 3), true);
+// or $db->notIn('id', array(1, 2, 3));
 ```
 
 ``SELECT * FROM users WHERE `id` IN (1, 2, 3)``<br>
