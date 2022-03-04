@@ -156,7 +156,9 @@ $db->insert( 'table', $insert );
 <br>
 <br>
 
-**in($field, $set, $negate)**
+**inSet($field, $set, $negate)**
+**in($field, $set)**
+**notIn($field, $set)**
 
 Create an IN SET SQL expression, generally for use within in the WHERE clause.
 
@@ -176,7 +178,7 @@ Parameters:
         <td>$negate</td>
         <td>
            Boolean flag indicating if the result should be negated,
-           i.e., NOT IN set. Defaults to false
+           i.e., NOT IN set. Defaults to false. (NOTE: Using in($field, $set) and notIn($field, $set) is equivalent to passing in false and true to inSet, respectively.)
         </td>
     </tr>
 </table>
@@ -184,8 +186,8 @@ Parameters:
 Example:
 ```php
 $db = TauDb::init('mysqli', new TauDbServer);
-echo "SELECT * FROM users WHERE " . $db->in('id', array(1, 2, 3)) . '<br>';
-echo "SELECT * FROM users WHERE " . $db->in('id', array(1, 2, 3), true);
+echo "SELECT * FROM users WHERE " . $db->inSet('id', array(1, 2, 3)) . '<br>';
+echo "SELECT * FROM users WHERE " . $db->inSet('id', array(1, 2, 3), true);
 ```
 
 ``SELECT * FROM users WHERE `id` IN (1, 2, 3)``<br>
@@ -270,7 +272,7 @@ Parameters:
 </table>
 
 Returns:<br>
-An array of assocaitive array of the records retrieved.
+An array of associative array of the records retrieved.
 
 <br>
 <br>
@@ -318,8 +320,8 @@ Parameters:
         <td>$id</td>
         <td>string</td>
         <td>
-	    Name of field to use as an ID and subsquently the key of
-	    the returned associativate array. If left blank,
+	    Name of field to use as an ID and subsequently the key of
+	    the returned associative array. If left blank,
 	    the first field is used.
 	</td>
     </tr>
@@ -333,7 +335,7 @@ Parameters:
 </table>
 
 Returns:<br>
-An associative array of assocaitive array of the records retrieved.
+An associative array of associative array of the records retrieved.
 
 <br>
 <br>
@@ -388,7 +390,7 @@ Parameters:
 </table>
 
 Returns:<br>
-An numerically indexed array of data.
+A numerically indexed array of data.
 
 <br>
 <br>
@@ -720,7 +722,7 @@ A result set handle to be used with **fetch()**.
 Perform a write query, such as INSERT or UPDATE to the database. You
 can pass a SELECT statement in, but it will simply call the **select** method.
 
-You problably won't use this a whole lot, and instead use **update()** and
+You probably won't use this a whole lot, and instead use **update()** and
 **insert()**.
 
 Parameters:
