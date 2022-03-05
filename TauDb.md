@@ -1,6 +1,4 @@
-The TauDb module serves as a basic DBAL (Database Abstract Layer). I must say it is quite basic at the moment. 
-
-As of version 1.1, the DBAL supports method chaining for SELECT queries. See end of document for method chaining methods and examples.
+The TauDb module serves as a basic database abstraction layer.
 
 # Example
 
@@ -59,35 +57,35 @@ You can pass all sorts of crazy things in to this, null, a `DateTime` value, a [
 integer, or a boolean. If none of the above are passed in, then it will
 just return the database's empty value.
 
-#### Example 1:
+**Example 1:**
 ```php
 $two_hours_ago = new DateTime("-2 hours");
 echo "SELECT * FROM `users` WHERE `created_at` > ' . $db->escape($two_hours_ago);
 ````
 
-#### Output:
+**Output:**
 ```sql
 SELECT * FROM `users` WHERE `created_at` > '2022-07-10 12:29:53'
 ```
 
-#### Example 2:
+**Example 2:**
 ```php
 $input = $_GET['username']; // Joey
 echo "SELECT * FROM `users` WHERE `username` = ' . $db->escape($username);
 ```
 
-#### Output:
+**Output:**
 ```sql
 SELECT * FROM `users` WHERE `username` = 'Joey'
 ```
 
-#### Example 3:
+**Example 3:**
 ```php
 $input = $_GET['username']; // I'm\a "leet" hax0r
 echo "SELECT * FROM `users` WHERE `username` = ' . $db->escape($username);
 ```
 
-#### Output:
+**Output:**
 ```sql
 SELECT * FROM `users` WHERE `username` = 'I\'m\\a \"leet\" hax0r`'
 ```
@@ -105,13 +103,13 @@ Parameters:
 | string&nbsp;$string | String to prepare for use in SQL statement |
 | bool $quote | Specifies whether or not to wrap the string in quotes. You usually want this true unless escaping field names or other SQL code. Defaults to true. |
 
-#### Example:
+**Example:**
 ```php
 $db = TauDb::init('mysqli', new TauDbServer);
 echo "SELECT * FROM sometable WHERE name = " . $db->stringify('quotes"in\'this;string');
 ```
 
-#### Output: 
+**Output:**
 ```sql
 SELECT * FROM sometable WHERE name = 'quotes\"in\'this;string'
 ````
@@ -121,20 +119,20 @@ SELECT * FROM sometable WHERE name = 'quotes\"in\'this;string'
 ### raw($string)
 Return a TauSqlExpression object, which is passed into the query as is, with no escaping. Use only when you really know what you want to put in the query. Most often used when incrementing or decrementing a field value.
 
-Parameters:
+**Parameters:**
 | Parameter | Description |
 | ----- | --- |
 | string $string | The SQL expression to use |
 
 
-#### Example:
+**Example:**
 ```php
 $update = ['counter' => $db->raw('`counter` + 1')];
 $where = ['user_id' => 4];
 $db->update('user_logins', $update, $where);
 ```
 
-#### Runs the query:
+**Runs the query:**
 ```sql
 UPDATE `user_logins`
 SET `counter` = `counter` + 1
@@ -147,17 +145,17 @@ WHERE `user_id` = 4
 
 Converts any string compatible with strtotime() to a representation used by the database. For MySQL this is YYYY-MM-DD HH:MM:SS.
 
-Parameters:
+**Parameters:**
 | Parameter | Description |
 | ----- | --- |
 | string $time | The string which can be converted by strtotime to convert. (Default: "now") |
 
-#### Example:
+**Example:**
 ```php
 echo 'SELECT * FROM `users` WHERE `created_at` > ' . $db->datetime('yesterday');
 ```
 
-#### Output:
+**Output:**
 ```sql
 -- Date will differ depending on the day run
 SELECT * FROM `users` WHERE `created_at` > "2022-04-12 00:00:00"
@@ -169,18 +167,18 @@ SELECT * FROM `users` WHERE `created_at` > "2022-04-12 00:00:00"
 
 Cretes an `IN ()` SQL expression, generally for use within the `WHERE` clause.
 
-#### Parameters:
+**Parameters:**
 | Parameter | Description |
 | ----- | --- |
 | string $field | Name of field to search data |
 | array $data | Array of values to include in search |
 
-#### Example:
+**Example:**
 ```php
 echo 'SELECT * FROM `users` WHERE ' . $db->in('user_id', [5, 6, 19]);
 ```
 
-### Output:
+**Output:**
 ```sql
 SELECT * FROM `users` WHERE `user_id` IN (5, 6, 19)
 ```
@@ -191,31 +189,31 @@ SELECT * FROM `users` WHERE `user_id` IN (5, 6, 19)
 
 Cretes an `NOT IN ()` SQL expression, generally for use within the `WHERE` clause.
 
-#### Parameters:
+**Parameters:**
 | Parameter | Description |
 | ----- | --- |
 | string $field | Name of field to search data |
 | array $data | Array of values exclude in search |
 
-#### Example:
+**Example:**
 ```php
 echo 'SELECT * FROM `users` WHERE ' . $db->notIn('user_id', [5, 6, 19]);
 ```
 
-### Output:
+**Output:**
 ```sql
 SELECT * FROM `users` WHERE `user_id` NOT IN (5, 6, 19)
 ```
 
 <hr>
 
-**inSet($field, $set, $negate)**<br>
+### inSet($field, $set, $negate)**
 
 > Deprecated, use `in()` and `notIn()` instead.
 
 Create an IN SET SQL expression, generally for use within in the WHERE clause.
 
-Parameters:
+**Parameters:**
 <table>
     <tr>
         <td>$field</td>
@@ -236,16 +234,18 @@ Parameters:
     </tr>
 </table>
 
-Example:
+**Example:**
 ```php
 $db = TauDb::init('mysqli', new TauDbServer);
 echo "SELECT * FROM users WHERE " . $db->inSet('id', array(1, 2, 3)) . '<br>';
 echo "SELECT * FROM users WHERE " . $db->inSet('id', array(1, 2, 3), true);
 ```
 
-``SELECT * FROM users WHERE `id` IN (1, 2, 3)``<br>
-``SELECT * FROM users WHERE `id` NOT IN (1, 2, 3)``
-
+**Output:**
+```sql
+SELECT * FROM users WHERE `id` IN (1, 2, 3)
+SELECT * FROM users WHERE `id` NOT IN (1, 2, 3)
+```
 <br>
 <br>
 <br>
