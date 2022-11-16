@@ -20,6 +20,18 @@ Specify the table name to use in query.
 $qb->table("table_name");
 ```
 
+If you use casting to place your retrieved results in a class, you can specify the table name with the `dbtable` class attribute:
+
+```php
+#[dbtable('users')]
+class Users
+{
+    public string $uuid;
+    public string $username;
+    public string $email
+}
+```
+
 #### select(string ...$columns): void
 
 Specify the columns to retrieve from the database table. If not specified, all columns will be returned.
@@ -32,8 +44,8 @@ The select() method may be called more than once.
 
 ```php
 $qb->table("table_name")->select("username");
-if ($includeFirstName) {
-    $qb->select("first_name");
+if ($includeEmail) {
+    $qb->select("email");
 }
 ```
 
