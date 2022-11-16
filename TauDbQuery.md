@@ -20,7 +20,7 @@ Specify the table name to use in query.
 $qb->table("table_name");
 ```
 
-If you use casting to place your retrieved results in a class, you can specify the table name with the `dbtable` class attribute:
+[PHP 8.0+] If you use casting to place your retrieved results in a class, you can specify the table name with the `dbtable` class attribute:
 
 ```php
 #[dbtable('users')]
