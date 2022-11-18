@@ -20,7 +20,12 @@ function db($table = null) {
 }
 
 $staff = db("users")->findAll("user_type", "staff");
+
+// Arrays work
 $admins = db("users")->findAll("user_type", ["admin", "owner", "founder"]);
+
+// DateTime objects work
+$newUsers = db("users")->findAll("created_at", ">", new DateTime("-1 week"));
 ```
 
 With 60 seconds cache:
