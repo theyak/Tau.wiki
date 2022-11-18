@@ -2,246 +2,516 @@
 
 The `TauDbQuery` class provides a minimal query builder for use with the `TauDb` class. As `TauDb` really only supports MyQSL databases, it is currently designed to work only with MySQL databases. (I don't think PostgreSQL would be hard to add to TauDb and TauDbQuery, try it and open a pull request!) 
 
-Examples in this documentation assume that a `TauDbQuery` instance has already been created with
+At the bottom of this document you can find the relevant docblocks for all the code you may wish to use. That is probably enough to get you started.
 
+## Examples
+
+Simple example:
 ```php
-$qb = new TauDbQuery();
+$staff = (new TauDbQuery($db))->findAll("user_type", "staff");
 ```
 
-and thus will be shown with the `$qb` variable.
-
-### Tables and Columns
-
-#### table(string $tableName): TauDbQuery
-
-Specify the table name to use in query.
-
+Using a function to create the TauDbQuery object. Using a function such as this to instantiate a new TauDbQuery instance is recommended.
 ```php
-$qb->table("table_name");
+// Assumes $db is a global variable of type TauDb
+function db($table = null) {
+    global $db;
+    return new TauDbQuery($db, $table);
+}
+
+$staff = db("users")->findAll("user_type", "staff");
+$admins = db("users")->findAll("user_type", ["admin", "owner", "founder"]);
 ```
 
-[PHP 8.0+] If you use casting to place your retrieved results in a class, you can specify the table name with the `dbtable` class attribute:
-
+With 60 seconds cache:
 ```php
-#[dbtable('users')]
-class Users
-{
-    public string $uuid;
+$qb = new TauDbQuery($db);
+$staff = $qb
+    ->table("users")
+    ->select("user_id", "username", "email")
+    ->ttl(60)
+    ->findAll("user_type", "staff");
+```
+
+Casting to an object:
+```php
+#[dbtable("users")]
+class User {
+    public int $user_id;
     public string $username;
-    public string $email
+    public string $email;
+    public string $user_type;
+}
+
+// Because $user_id is declared as an int, the user_id value will be 
+// casted to an integer instead of being stored as a string
+$qb = new TauDbQuery($db);
+$staff = $qb->cast(User::class)->findAll("user_type", "staff");
+```
+
+Two where conditions along with offset and limit
+```php
+$rows = (new TauDbQuery($db))
+    ->table("users")
+    ->select("first_name", "last_name")
+    ->where("user_id", "<", 10)
+    ->where("created_at", "2022-01-01")
+    ->limit(2)
+    ->offset(5)
+    ->fetch();
+```
+
+A where condition OR'd with another grouped where condition:
+```php
+$rows = (new TauDbQuery($db))
+    ->table("users")
+    ->select("first_name", "last_name")
+    ->where("user_id", "<=", 10)
+    ->orWhere(function($t) {
+        $t->where("user_id", ">=", 100);
+        $t->where("user_id", "<=", 1000);
+    })
+    ->order("user_id")
+    ->fetch();
+```
+
+## API
+
+```php
+/**
+ * Create new query builder
+ *
+ * @param  TauDb $db
+ * @param  TauDbTable|string $table
+ */
+public function __construct($db = null, $table = null)
+
+/**
+ * Set TauDb object to use for queries
+ *
+ * @param  TauDb $db
+ * @return $this
+ */
+public function db($db)
+
+/**
+ * Set table name to select from
+ *
+ *     ->table("users");
+ *     ->table("users", "u");
+ *
+ * @param  string $table Table name
+ * @param  string $alias optional alias for table
+ * @return $this
+ */
+public function table($table, $alias = null)
+
+/**
+ * Insert data in database
+ *
+ *     ->insert(["username" => "bob", "email" => "bob@bob.com"])
+ *
+ * @param  array $data
+ */
+public function insert($data)
+
+/**
+ * Update data in database
+ *
+ *     ->where("username", "bob")->update(["email" => "bob@bob.com"])
+ *
+ * @param  array $data
+ */
+public function update($data)
+
+/**
+ * Perform an upsert operation to database
+ *
+ *     ->upsert(['username' => 'bob', 'email' => 'bob@bob.com'], ['email' => 'bob@bob.com])
+ *
+ * @param  array $insert
+ * @param  array $update
+ */
+public function upsert($insert, $update = null)
+
+/**
+ * Delete one or more rows from table
+ *
+ *     ->delete()
+ */
+public function delete()
+
+/**
+ * Drop table
+ *
+ *     ->drop
+ */
+public function drop()
+
+/**
+ * Truncate table
+ *
+ *     ->truncate()
+ */
+public function truncate()
+
+/**
+ * Set field or fields to retrieve from table
+ *
+ *     ->select("user_id", "username", "email")
+ *
+ * @param  array|string|TauSqlExpression $fields
+ * @return $this
+ */
+public function select(...$fields)
+
+/**
+ * Add a join statement to the query
+ *
+ *     ->join('posts', 'users.id', '=', 'posts.user_id')
+ *
+ * @param  TauDbTable|string  $table The table to join - As a string, it can contain an "as" alias
+ * @param  string|Closure $srcField Field to join on or a closure with one or more "on()" clauses.
+ * @param  string $operator The operator to compare fields against
+ * @param  string $destField Field to comapare with
+ * @param  string $type The type of join. One of left, right, inner, outer. Defaults to LEFT
+ * @return $this
+ */
+public function join($table, $srcField, $operator = null, $destField = null, $type = "LEFT")
+
+/**
+ * Add a left join statement to the query
+ *
+ *     ->leftJoin('posts', 'users.id', '=', 'posts.user_id')
+ *
+ * @param  TauDbTable|string  $table The table to join - As a string, it can contain an "as" alias
+ * @param  string|Closure $srcField Field to join on or a closure with one or more "on()" clauses.
+ * @param  string $operator The operator to compare fields against
+ * @param  string $destField Field to comapare with
+ * @return $this
+ */
+public function leftJoin($table, $srcField, $operator, $destField)
+
+/**
+ * Add a right join statement to the query
+ *
+ *     ->rightJoin('posts', 'users.id', '=', 'posts.user_id')
+ *
+ * @param  TauDbTable|string  $table The table to join - As a string, it can contain an "as" alias
+ * @param  string|Closure $srcField Field to join on or a closure with one or more "on()" clauses.
+ * @param  string $operator The operator to compare fields against
+ * @param  string $destField Field to comapare with
+ * @return $this
+ */
+public function rightJoin($table, $srcField, $operator, $destField)
+
+/**
+ * Add an inner join statement to the query
+ *
+ *     ->innerJoin('posts', 'users.id', '=', 'posts.user_id')
+ *
+ * @param  TauDbTable|string  $table The table to join - As a string, it can contain an "as" alias
+ * @param  string|Closure $srcField Field to join on or a closure with one or more "on()" clauses.
+ * @param  string $operator The operator to compare fields against
+ * @param  string $destField Field to comapare with
+ * @return $this
+ */
+public function innerJoin($table, $srcField, $operator, $destField)
+
+/**
+ * Add an outer join statement to the query
+ *
+ *     ->outerJoin('posts', 'users.id', '=', 'posts.user_id')
+ *
+ * @param  TauDbTable|string  $table The table to join - As a string, it can contain an "as" alias
+ * @param  string|Closure $srcField Field to join on or a closure with one or more "on()" clauses.
+ * @param  string $operator The operator to compare fields against
+ * @param  string $destField Field to comapare with
+ * @return $this
+ */
+public function outerJoin($table, $srcField, $operator, $destField)
+
+/**
+ * Add a basic where clause to the query. This can take parameters in
+ * a variety of formats, such as:
+ *
+ *     ->where(["username" => "bob", "email" => "bob@bob.com"])
+ *     ->where("username", "bob")->where("email", "bob@bob.com")
+ *     ->where("username", ["John", "Paul", "George", "Ringo"])
+ *     ->where("user_id", "<", 10)
+ *     ->where("username", "like", "bob%")
+ *     ->where("deleted_at", null)
+ *     ->where("creatad_at", ">", new DateTime("-1 week"))
+ *     ->where(function($qb) {
+ *         $qb->where("username", "bob");
+ *         $qb->orWhere("email", "bob@bob.com");
+ *     })
+ *
+ * @param  string|array|Closure $field
+ * @param  mixed $operation
+ * @param  mixed $value
+ * @return $this
+ */
+public function where($field, $operation = null, $value = null, $type = "and")
+
+/**
+ * Add a basic where clause to the query based on a key/value array.
+ *
+ *     ->whereArray(["username" => "bob", "email" => "bob@bob.com"])
+ *     ->whereArray(["username" => "bob", "email" => "bob@bob.com"], "or")
+ *
+ * @param  array $keyval
+ * @param  string $type One of "and" or "or"
+ * @return $this
+ */
+public function whereArray($keyval, $type = "and")
+
+/**
+ * Adds a WHERE condition that should be OR'd with the previous condition
+ *
+ * username = "bob" OR email = "bob@bob.com"
+ *
+ *     ->where("username", "bob")->orWhere("email", "bob@bob.com")
+ *
+ * user_id = 10 OR (user_id = 12 AND subject like "%help%"):
+ *
+ *     ->where("user_id", 10")->orWhere(function($qb) {
+ *         $qb->where("user_id", 12);
+ *         $qb->where("subject", "like", "%help%");
+ *     })
+ *
+ * @param  string|array|Closure $field
+ * @param  mixed $operation
+ * @param  mixed $value
+ * @return $this
+ */
+public function orWhere($callable, $operation = null, $value = null)
+
+/**
+ * Set ORDER BY condition
+ *
+ *    ->order("username")
+ *
+ * Order descending:
+ *
+ *    ->order("username", true)
+ *    ->order("username", "desc")
+ *
+ * @param  string|TauSqlExpression $field
+ * @param  bool|"desc" $desc
+ * @return $this
+ */
+public function order($field, $desc = false)
+
+/**
+ * Set the maximum number of rows to return
+ *
+ *     ->limit(10)
+ *
+ * @param  int $limit
+ * @return $this
+ */
+public function limit($limit)
+
+/**
+ * Set number of rows to skip before selecting rows
+ *
+ *     ->offset(20)
+ *
+ * @param  int $offset
+ * @return $this
+ */
+public function offset($offset)
+
+/**
+ * Sets the name of the ID column. This column will be used to search
+ * with the `find()` method and set the array indexes for `pluck()`,
+ * `fetch()` and `findAll()`.
+ *
+ * Use first column (pluck, fetch, and findAll ony):
+ *
+ *     ->id()
+ *
+ * Use specified column:
+ *
+ *     ->id("username")
+ *
+ * @param  string|true Name of ID column. Can use `true` to assume first column in fetch() and findAll() calls.
+ */
+public function id($id = true)
+
+/**
+ * Fetch a single value from the database. Basically returns the first
+ * field of the first row returned from a query.
+ *
+ *    ->value()
+ *
+ * @return string
+ */
+public function value()
+
+/**
+ * Pluck the values of a column, or key/value pairs
+ *
+ * Fetch a single column:
+ *
+ *     ->pluck("username")
+ *
+ * Fetch key value pairs by specifying ID
+ *
+ *     ->id("username")->pluck("email")
+ *
+ * Fetch key value pairs via $key parameter
+ *
+ *     ->pluck("email", "username")
+ *
+ * @param  string $column
+ * @param  string $key If provided, uses column as a key to result set
+ * @return array
+ */
+public function pluck($column, $key = null)
+
+/**
+ * Find a row based on an ID or single equality condition.
+ * There are several ways to use this function.
+ *
+ * 1. Pass a single value, which will search the table based on the "id" column
+ *
+ *     ->table("users")->find(3)
+ *     ->table("users")->id("user_id")->find(3)
+ *
+ * 2. Pass in two values, the first of which is the name of the column to search and the second is the value
+ *
+ *     ->table("user_id", 3)
+ *
+ * 3. Parameters matching a call to ->where()
+ *
+ *     ->table("user_id", "=", 100)
+ *
+ * @param  mixed $id Column name, ID value, or where expression
+ * @param  mixed If provided, the value to search
+ * @return stdClass|boolean false if no row found
+ */
+public function find()
+
+/**
+ * Find a rows based on an ID or single equality condition.
+ * There are a couple ways to use this function.
+ *
+ * 1. Pass in two values, the first of which is the name of the column to search and the second is the value
+ *
+ *    ->findAll("user_type", "admin")
+ *
+ * 2. Parameters matching ->where()
+ *
+ *    ->findAll("user_type", "in", ["staff", "admin"])
+ *
+ * You can specify the column to use for the index of each row in the array with ->id()
+ *
+ *    ->id("username")->findAll("user_type", "in", ["staff", "admin"])
+ *
+ * Or just use the first column of the result
+ *
+ *    ->id()->findAll("user_type", "in", ["staff", "admin"])
+ *
+ * @param  mixed $id Column name, ID value, or where expression
+ * @param  mixed If provided, the value to search
+ * @return stdClass[] false if no row found
+ */
+public function findAll()
+
+/**
+ * Fetch a column from a database SELECT query
+ *
+ *     ->select("username")->column()
+ *
+ * @return array
+ */
+public function column()
+
+/**
+ * Fetch key value pairs from the database. First value in result set is
+ * used as array key and second value in result set is set as value.
+ *
+ *     ->select("username", "email")->pairs()
+ *
+ * @return array
+ */
+public function pairs()
+
+/**
+ * Fetch first row from query
+ *
+ *     ->where("user_id", 10)->first()
+ *
+ * @return stdClass|bool
+ */
+public function first()
+
+/**
+ * Fetch all rows from query
+ *
+ *     ->where("created_at", ">", new DateTime("-1 month"))->fetch()
+ *
+ * The return result can be indexed by the first column in each row
+ *
+ *     ->where("created_at", ">", new DateTime("-1 month"))->fetch(true)
+ *     ->id(true)->where("created_at", ">", new DateTime("-1 month"))->fetch()
+ *
+ * Thre return result can be indexed by a specified column
+ *
+ *     ->where("created_at", ">", new DateTime("-1 month"))->fetch("email")
+ *     ->id("email")->where("created_at", ">", new DateTime("-1 month"))->fetch()
+ *
+ * @param  bool|string $id Indicates that result should be indexed by ID instead of 0...n.
+ *   Specify a string to indicate column name to index by. Specify true to index by first column.
+ * @return stdClass[]
+ */
+public function fetch($id = false)
+
+/**
+ * Cast an object of one type (usually stdclass) to another via shallow copy.
+ *
+ *     ->cast(User::class)
+ *
+ * A best guess of property type is made based on docblocks or defined type.
+ *
+ * class User {
+ *     public int $user_id;
+ *     public string $username;
+ * }
+ *
+ * You can also specify a table name via class attributes in PHP 8.0+
+ *
+ * #[dbtable("users")]
+ * class User {
+ *     public int $user_id;
+ *     public string $username;
+ * }
+ *
+ * @param  string $class Class name to cast to
+ * @param  bool $allProeprties Whether to copy all properties, regardless if they've been defined in class
+ * @return $this
+ */
+function cast($class, $allProperties = false)
+
+/**
+ * Time to live if cache is in use in TauDb object
+ *
+ * @param  int $ttl Time to live, in seconds
+ * @return $this
+ */
+function ttl($ttl)
+
+/**
+ * Return the query that would be run as a string
+ */
+public function __toString()
+{
+    try {
+        return $this->buildSelectQuery();
+    } catch (Exception $ex) {
+        return $ex->getMessage();
+    }
 }
 ```
-
-#### select(string ...$columns): TauDbQuery
-
-Specify the columns to retrieve from the database table. If not specified, all columns will be returned.
-
-```php
-$qb->table("table_name")->select("col1", "col2", "col3");
-```
-
-The select() method may be called more than once.
-
-```php
-$qb->table("table_name")->select("username");
-if ($includeEmail) {
-    $qb->select("email");
-}
-```
-
-### Where Clauses
-
-There are a variety of ways to provide information to the query builder to build WHERE clauses.
-There are some common parameters used between the various clauses:
-
-- string $column: A string containing the name of a column.
-- string $operation: A string with a operation to use for the WHERE filtering, such as `=`, `<=`, `like`, `is`, `regexp`, etc.
-- mixed $value: Value to compare against. You can pass in a variety of types, including NULL, numbers, strings, arrays, and DateTime objects and all should be escaped correctly.
-- string $type: One of "and" or "or" which determines how to add the WHERE clause to the query. The default is "and."
-
-#### where(string $column, string $value): TauDbQuery
-
-Adds an AND WHERE condition to a query where `$column` will equal `$value`.
-
-```php
-$qb->table("users")->where("username", ["Peter", "Paul", "Mary"])->where("email", "bob@example.com");
-```
-
-Produces:
-
-```sql
-SELECT * FROM `users` WHERE `username` IN ('Peter', 'Paul', 'Mary') AND `email` = "bob@example.com"
-```
-
-<br>
-
-#### where(string $column, string $operation, string $value, string $type = "and"): TauDbQuery
-
-Adds a WHERE condition with a specified comparison operator, such as `=`, `<=` `LIKE`, etc.
-Specifying `$type` will change add the WHERE condition as an OR instead of an AND.
-
-```php
-$qb->table("users")->where("username", "like", "bob%")->where("user_id", "<", 10, "or");
-```
-
-Produces:
-
-```sql
-SELECT * FROM `users`  WHERE `username` like 'bob%' OR `user_id` < 10
-```
-
-<br>
-
-#### where(array $clauses, string $type = "and"): TauDbQuery
-
-Alias for `whereArray()`. Please see the information on the `whereArray()` function for details.
-
-<br>
-
-#### where(Closure $function, string $type = "and"): TauDbQuery
-
-Create a group of where conditions enclosed with `(` and `)`. Often used for OR conditions.
-
-```php
-$db
-    ->table("users")
-    ->where("user_id", "<", 10)
-    ->where(function($qbInner) {
-        $qbInner->where("user_type", "admin");
-        $qbInner->where("user_id", "<", 100);
-    }, "or");
-```
-
-Produces:
-
-```sql
-SELECT * FROM `users` WHERE `user_id` < 10 OR (`user_type` = 'admin' AND `user_id` < 100)
-```
-
-#### orWhere(string $column, string $value): TauDbQuery
-#### orWhere(string $column, string $operation, string $value): TauDbQuery
-#### orWhere(Closure $function): TauDbQuery
-
-You can use the `orWhere` function to create `OR` queries. This is equivalent to specifying `or`
-as the `$type` in the `where()` method.
-
-```php
-$db
-    ->table("users")
-    ->where("user_id", 10)
-    ->orWhere("username", ["Peter", "Paul", "Mary"]);
-```
-
-Produces
-
-```sql
-SELECT * FROM `users`  WHERE `user_id` = 10 OR `username` in ('Peter', 'Paul', 'Mary')
-```
-
-```php
-$db
-    ->table("users")
-    ->where("user_id", "<", 10)
-    ->orWhere(function($qbInner) {
-        $qbInner->where("user_type", "admin");
-        $qbInner->where("user_id", "<", 100);
-    });
-```
-
-Produces:
-
-```sql
-SELECT * FROM `users` WHERE `user_id` < 10 OR (`user_type` = 'admin' AND `user_id` < 100)
-```
-
-```php
-$db
-    ->table("users")
-    ->where("user_id", "<", 10)
-    ->where(function($qbInner) {
-        $qbInner->where("user_type", "admin");
-        $qbInner->where("user_id", "<", 100);
-    }, "or");
-```
-
-Produces:
-
-```sql
-SELECT * FROM `users` WHERE `user_id` < 10 OR (`user_type` = 'admin' AND `user_id` < 100)
-```
-
-<br>
-
-#### whereArray(array $wheres): TauDbQuery
-
-Passing an array of key/value pairs is another way to pass in WHERE conditions. This will make a set of AND WHERE clauses based on the keys and values. 
-
-```php
-$db
-    ->table("users")
-    ->where(["user_id" => 10, "username" => "bob"]);
-```
-
-Produces:
-
-```sql
-SELECT * FROM `users` WHERE (`user_id` = 10 AND `username` = 'bob')
-```
-
-
-### Reading Data
-
-#### fetch(): stdClass[]
-
-Fetch all rows
-
-#### first(): stdClass
-
-Fetch first row
-
-#### pairs(): array
-
-Fetch key/value pairs
-
-#### value(): mixed
-
-Fetch a single value
-
-#### find(string $value): stdClass|false
-
-Find the first row with the column `id` having the matching value. This will only
-work if the database table is indexed by a column named `id`.
-
-#### find(string $column, mixed $value): stdClass|false
-
-Find the first row with the specified column having the specified value.
-
-#### find($column, $operation, $value): stdClass|false
-
-Find the first row with the specified column compared with the specified value.
-
-#### findAll(string $value, mixed $value): stdClass[]
-
-Find all rows with the specified column having the specified value.
-
-#### findAll($column, string $operation, mixed $value): stdClass[]
-
-Find all rows with the specified column compared with the specified value.
-
-#### pluck
-
-### Casting Data
-
-#### cast
-
-### Caching Data
-
-#### ttl
-
-### Writing Data
-
-#### insert
-
-#### update
-
-#### upsert
