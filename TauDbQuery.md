@@ -507,11 +507,4 @@ function ttl($ttl)
  * Return the query that would be run as a string
  */
 public function __toString()
-{
-    try {
-        return $this->buildSelectQuery();
-    } catch (Exception $ex) {
-        return $ex->getMessage();
-    }
-}
 ```
