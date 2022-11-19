@@ -1,8 +1,11 @@
 ## Introduction
 
-The `TauDbQuery` class provides a minimal query builder for use with the `TauDb` class. As `TauDb` really only supports MyQSL databases, it is currently designed to work only with MySQL databases. (I don't think PostgreSQL would be hard to add to TauDb and TauDbQuery, try it and open a pull request!) 
+The `TauDbQuery` class provides a minimal query builder for use with the `TauDb` class.
 
-At the bottom of this document you can find the relevant docblocks for all the code you may wish to use. That is probably enough to get you started.
+This document is divided into two sections.
+
+1. Examples, including various ways of invoking TauDbQuery()
+2. Documentation of each method, which comes directly from the code itself.
 
 ## Examples
 
