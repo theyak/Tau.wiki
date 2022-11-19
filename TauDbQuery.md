@@ -293,6 +293,16 @@ public function whereArray($keyval, $type = "and")
 public function orWhere($callable, $operation = null, $value = null)
 
 /**
+ * Set GROUP BY condition
+ *
+ *    ->group("age")
+ *
+ * @param  string|TauSqlExpression $field
+ * @return $this
+ */
+public function group($field)
+
+/**
  * Set ORDER BY condition
  *
  *    ->order("username")
