@@ -14,7 +14,7 @@ Simple example:
 $staff = (new TauDbQuery($db))->findAll("user_type", "staff");
 ```
 
-Using a function to create the TauDbQuery object. Using a function such as this to instantiate a new TauDbQuery instance is recommended.
+Using a function to create the TauDbQuery object will likely simply your coding if you have a global TauDb object.
 ```php
 // Assumes $db is a global variable of type TauDb
 function db($table = null) {
