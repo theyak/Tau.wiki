@@ -359,6 +359,27 @@ public function offset($offset)
 public function id($id = true)
 
 /**
+ * For those brave, set a raw SQL query. Overrides everything else!
+ * There is very very dumb logic for escaping named parameters.
+ * It's just a str_replace. There is no tokenizing to make sure
+ * the same key doesn't exist in a string value or in multiple
+ * places in your your query. Use at your own risk.
+ *
+ * Raw query:
+ *
+ *     ->raw('SELECT username FROM users WHERE user_id = 12')->first();
+ *
+ * Raw query with parameters:
+ *
+ *     ->raw('SELECT username FROM users WHERE user_id < :userId', [':userId' => 12])->fetchAll();
+ *
+ * @param  string $sql The raw query string
+ * @param  array $params Named parameters
+ * @return $this
+ */
+public function raw($sql, $params = [])
+
+/**
  * Fetch a single value from the database. Basically returns the first
  * field of the first row returned from a query.
  *
@@ -486,6 +507,26 @@ public function first()
  * @return stdClass[]
  */
 public function fetch($id = false)
+
+/**
+ * Execute a raw query. Be very very careful with this. It's really
+ * not something you should be doing with a query builder, but some
+ * people insist. Very limited and dumb support for escaping named
+ * parameters. There is no tokenization, so if the token exists
+ * anywhere in the query, it will be replaced.
+ *
+ *     ->exec(
+ *         'UPDATE users SET username = :username WHERE user_id = :userId',
+ *         [
+ *             ":username" => "Johnny",
+ *             ":userId" => 12
+ *         ]
+ *     )
+ * @param  string $sql The raw query string
+ * @param  array $params Named parameters
+ * @return void
+ */
+public function exec($sql, $params)
 
 /**
  * Cast an object of one type (usually stdclass) to another via shallow copy.
