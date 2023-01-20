@@ -56,6 +56,7 @@ class User {
 $qb = new TauDbQuery($db);
 $staff = $qb->cast(User::class)->findAll("user_type", "staff");
 ```
+Did you notice in the example above `table()` was missing? This is because the class was annotated with `#[dbtable("users")]` so the query builder saw that and used the `users` table. This will only work in PHP 8.0+.
 
 Two where conditions along with offset and limit
 ```php
