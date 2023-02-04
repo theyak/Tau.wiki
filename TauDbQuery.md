@@ -11,7 +11,7 @@ This document is divided into two sections.
 
 Simple example:
 ```php
-$staff = (new TauDbQuery($db))->findAll("user_type", "staff");
+$staff = (new TauDbQuery($db))->table("users")->findAll("user_type", "staff");
 ```
 
 Using a function to create the TauDbQuery object will likely simplify your coding if you have a global TauDb object.
