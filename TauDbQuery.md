@@ -96,7 +96,9 @@ $rows = (new TauDbQuery($db))
 public function __construct($db = null, $table = null)
 
 /**
- * Set TauDb object to use for queries
+ * Set TauDb object to use for queries. This will generally
+ * be called via the constructor, but if you want to set the
+ * TauDb instance after instantiating the class this can be used.
  *
  * @param  TauDb $db
  * @return $this
@@ -108,6 +110,7 @@ public function db($db)
  *
  *     ->table("users");
  *     ->table("users", "u");
+ *     ->table("users as u");
  *
  * @param  string $table Table name
  * @param  string $alias optional alias for table
@@ -175,6 +178,59 @@ public function truncate()
 public function select(...$fields)
 
 /**
+ * Performs a SUM operation on the specified column or array of columns
+ *
+ * @param  array|string|TauSqlExpression|TauDbQuery_Column $fields
+ * @return $this
+ */
+public function sum(...$fields)
+
+/**
+ * Performs an AVG operation on the specified column or array of columns
+ *
+ * @param  array|string|TauSqlExpression|TauDbQuery_Column $fields
+ * @return $this
+ */
+public function avg(...$fields)
+
+/**
+ * Performs a MIN operation on the specified column or array of columns
+ *
+ * @param  array|string|TauSqlExpression|TauDbQuery_Column $fields
+ * @return $this
+ */
+public function min(...$fields)
+
+/**
+ * Performs a MAX operation on the specified column or array of columns
+ *
+ * @param  array|string|TauSqlExpression|TauDbQuery_Column $fields
+ * @return $this
+ */
+public function max(...$fields)
+
+/**
+ * Performs a count on the specified column or array of columns
+ *
+ * @param  array|string|TauSqlExpression|TauDbQuery_Column $fields
+ * @return $this
+ */
+public function count(...$fields)
+
+/**
+ * Performs a specified operation on the specified column or array of columns.
+ * The aggregate functions sum(), avg(), min(), max(), and count() use this 
+ * function under the hood.
+ *
+ *    ->selectFunction("UPPER", ["first_name", "last_name"])
+ *
+ * @param  string Name of SQL function to use
+ * @param  array|string|TauSqlExpression|TauDbQuery_Column $fields
+ * @return $this
+ */
+public function selectFunction($fn, ...$fields)
+
+/**
  * Add a join statement to the query
  *
  *     ->join('posts', 'users.id', '=', 'posts.user_id')
@@ -182,7 +238,7 @@ public function select(...$fields)
  * @param  TauDbTable|string  $table The table to join - As a string, it can contain an "as" alias
  * @param  string|Closure $srcField Field to join on or a closure with one or more "on()" clauses.
  * @param  string $operator The operator to compare fields against
- * @param  string $destField Field to comapare with
+ * @param  string $destField Field to compare with
  * @param  string $type The type of join. One of left, right, inner, outer. Defaults to LEFT
  * @return $this
  */
@@ -196,7 +252,7 @@ public function join($table, $srcField, $operator = null, $destField = null, $ty
  * @param  TauDbTable|string  $table The table to join - As a string, it can contain an "as" alias
  * @param  string|Closure $srcField Field to join on or a closure with one or more "on()" clauses.
  * @param  string $operator The operator to compare fields against
- * @param  string $destField Field to comapare with
+ * @param  string $destField Field to compare with
  * @return $this
  */
 public function leftJoin($table, $srcField, $operator, $destField)
@@ -209,7 +265,7 @@ public function leftJoin($table, $srcField, $operator, $destField)
  * @param  TauDbTable|string  $table The table to join - As a string, it can contain an "as" alias
  * @param  string|Closure $srcField Field to join on or a closure with one or more "on()" clauses.
  * @param  string $operator The operator to compare fields against
- * @param  string $destField Field to comapare with
+ * @param  string $destField Field to compare with
  * @return $this
  */
 public function rightJoin($table, $srcField, $operator, $destField)
@@ -222,7 +278,7 @@ public function rightJoin($table, $srcField, $operator, $destField)
  * @param  TauDbTable|string  $table The table to join - As a string, it can contain an "as" alias
  * @param  string|Closure $srcField Field to join on or a closure with one or more "on()" clauses.
  * @param  string $operator The operator to compare fields against
- * @param  string $destField Field to comapare with
+ * @param  string $destField Field to compare with
  * @return $this
  */
 public function innerJoin($table, $srcField, $operator, $destField)
@@ -235,7 +291,7 @@ public function innerJoin($table, $srcField, $operator, $destField)
  * @param  TauDbTable|string  $table The table to join - As a string, it can contain an "as" alias
  * @param  string|Closure $srcField Field to join on or a closure with one or more "on()" clauses.
  * @param  string $operator The operator to compare fields against
- * @param  string $destField Field to comapare with
+ * @param  string $destField Field to compare with
  * @return $this
  */
 public function outerJoin($table, $srcField, $operator, $destField)
