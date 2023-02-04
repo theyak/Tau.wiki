@@ -456,17 +456,17 @@ public function id($id = true)
  *
  * Raw query:
  *
- *     ->raw('SELECT username FROM users WHERE user_id = 12')->first();
+ *     ->query('SELECT username FROM users WHERE user_id = 12')->first();
  *
  * Raw query with parameters:
  *
- *     ->raw('SELECT username FROM users WHERE user_id < :userId', [':userId' => 12])->fetchAll();
+ *     ->query('SELECT username FROM users WHERE user_id < :userId', [':userId' => 12])->fetchAll();
  *
  * @param  string $sql The raw query string
  * @param  array $params Named parameters
  * @return $this
  */
-public function raw($sql, $params = [])
+public function query($sql, $params = [])
 
 /**
  * Fetch a single value from the database. Basically returns the first
