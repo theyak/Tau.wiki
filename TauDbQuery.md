@@ -96,6 +96,16 @@ $rows = (new TauDbQuery($db))
     ->fetch();
 ```
 
+Sometimes you need raw data, which will make you ask, "why am I even using a query builder?":
+You can use either the instance variable, e.g., `$qb->raw()` or class, e.g., `TauDbQuery::raw()`.
+```php
+$rows = (new TauDbQuery($db))
+    ->table("users")
+    ->select("user_id", $qb->raw('CONCAT(first_name, " ", last_name)'))
+    ->where("created_at", ">=", new DateTime("-1 day"))
+    ->fetch();
+```
+
 ## API
 
 ```php
