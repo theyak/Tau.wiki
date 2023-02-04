@@ -161,23 +161,43 @@ public function upsert($insert, $update = null)
 /**
  * Delete one or more rows from table
  *
- *     ->delete()
+ *     ->table("users")->where(["user_id" => 10])->delete()
  */
 public function delete()
 
 /**
  * Drop table
  *
- *     ->drop
+ *     ->table("users")->drop()
  */
 public function drop()
 
 /**
  * Truncate table
  *
- *     ->truncate()
+ *     ->table("users")->truncate()
  */
 public function truncate()
+
+
+/**
+ * Check if table exists
+ *
+ *     ->table("users")->exists()
+ *
+ * @return bool
+ */
+public function exists()
+
+/**
+ * Check if table has column
+ *
+ *     ->table("users")->hasColumn("username")
+ *
+ * @param  string|TauDbQuery_Column $column If not provided, first ::select() column is used
+ * @return bool
+ */
+public function hasColumn($column = null)
 
 /**
  * Set field or fields to retrieve from table
