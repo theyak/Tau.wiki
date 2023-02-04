@@ -73,6 +73,17 @@ $rows = (new TauDbQuery($db))
 A where condition OR'd with another grouped where condition:
 ```php
 $rows = (new TauDbQuery($db))
+    ->table("users as u")
+    ->select("u.first_name", "u.last_name", "p.subject", "p.message")
+    ->leftJoin("posts as p", "u.user_id", "=", "p.user_id")
+    ->where("u.user_id", 10)
+    ->order("p.post_id")
+    ->fetch();
+```
+
+Joins and aliases are supported:
+```php
+$rows = (new TauDbQuery($db))
     ->table("users")
     ->select("first_name", "last_name")
     ->where("user_id", "<=", 10)
@@ -83,7 +94,6 @@ $rows = (new TauDbQuery($db))
     ->order("user_id")
     ->fetch();
 ```
-
 ## API
 
 ```php
