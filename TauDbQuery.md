@@ -260,6 +260,24 @@ public function max(...$fields)
 public function count(...$fields)
 
 /**
+ * Performs a concatination operation among a set of fields
+ * separated by a string. This is probably the most common usage
+ * of SQL's CONCAT. The last parameter may be prefixed with "as "
+ * in order to assign an alias to the column.
+ * If you need something more complex, you will probably need
+ * to use ->raw() or TauDb::raw().
+ *
+ *   ->implode(" ", "first_name", "last_name", "as name")
+ *
+ * @param  string $separator
+ * @param  array $fields List of field names. Field names are generally strings, but may
+ *                       also be TauSQLExpressions. The last element may be prefixed with
+ *                       "as " in order to give an alias to the column
+ * @return $this
+ */
+public function implode($separator, ...$fields)
+
+/**
  * Performs a specified operation on the specified column or array of columns.
  * The aggregate functions sum(), avg(), min(), max(), and count() use this 
  * function under the hood.
