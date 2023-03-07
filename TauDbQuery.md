@@ -189,7 +189,6 @@ public function drop()
  */
 public function truncate()
 
-
 /**
  * Check if table exists
  *
