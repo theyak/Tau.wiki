@@ -672,6 +672,52 @@ public function exec($sql, $params)
 function cast($class, $allProperties = false)
 
 /**
+ * Cast one or more fields to a specific type. This is applied after
+ * fetch so use aliased names when available.
+ *
+ *   ->castField("int", "user_id", "login_count")
+ *   ->castField("DateTime", "created_at", "updated_at");
+ *
+ * @param  string $type Scalar type "int", "bool", or "float". May also be a class name
+ * @param  string[] ...$fields Fields to cast.
+ * @return $this
+ */
+function castField($type, ...$fields)
+
+/**
+ * Cast one or more fields to an int. This is applied after
+ * fetch so use aliased names when available.
+ *
+ *   ->int("user_id", "login_count")
+ *
+ * @param  string[] ...$fields Fields to cast.
+ * @return $this
+ */
+function int(...$fields)
+
+/**
+ * Cast one or more fields to a float. This is applied after
+ * fetch so use aliased names when available.
+ *
+ *   ->float("movie_rating")
+ *
+ * @param  string[] ...$fields Fields to cast.
+ * @return $this
+ */
+function float(...$fields)
+
+/**
+ * Cast one or more fields to a boolean. This is applied after
+ * fetch so use aliased names when available.
+ *
+ *   ->bool("is_admin")
+ *
+ * @param  string[] ...$fields Fields to cast.
+ * @return $this
+ */
+function bool(...$fields) 
+
+/**
  * Time to live if cache is in use in TauDb object
  *
  * @param  int $ttl Time to live, in seconds
