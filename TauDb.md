@@ -686,7 +686,8 @@ Parameters:
 
 Examples:
 ```
-// The following are all equivalent
+// The following are all equivalent and produce:
+// WHERE id = 1 AND class = 4
 $db->whereSql('where id = 1 AND class = 4');
 $db->whereSql('id = 1 AND class = 4');
 $db->whereSql(array('id' => 1, 'class' => 4));
